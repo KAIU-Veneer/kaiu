@@ -3543,7 +3543,7 @@ export const PRODUCTS = [
     dimension: '2500 x 640 x 0.4mm',
     species: 'Engineered Wood',
     idSpecies: 'Kayu Rekayasa',
-    image: '/assets/image/ZURICH SANGRIA.webp',
+    image: '/assets/image/ZURICH SANGRIA.webp?v=2',
     hiResImage: '/assets/hires/ZURICH SANGRIA.png',
     bestFor: 'Vibrant hospitality spaces, eclectic retail, playful artistic accents',
     idBestFor: 'ruang hospitality semarak, ritel eklektik, aksen artistik ceria',
