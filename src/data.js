@@ -3300,7 +3300,7 @@ export const PRODUCTS = [
     tones: ['light', 'cool'],
     species: 'Oak (Quercus)',
     idSpecies: 'Oak (Quercus)',
-    image: '/assets/image/ZURICH CARBERNET.webp?v=3',
+    image: '/assets/image/ZURICH CARBERNET.webp?v=4',
     bestFor: 'Boutique hospitality, moody residential cabinetry, sophisticated wine cellars',
     idBestFor: 'hospitality butik, kabinet residensial temaram, ruang simpan anggur berkelas',
     finish: 'Matte lacquer',
