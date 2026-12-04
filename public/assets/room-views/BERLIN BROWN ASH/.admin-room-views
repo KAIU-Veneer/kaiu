@@ -1,0 +1,2 @@
+Room views published from the admin page (scripts/publish-product.mjs).
+`npm run rooms` leaves this folder alone; delete this file to let it composite this veneer again.
