@@ -12,7 +12,9 @@ import { sitemapPaths } from '../src/siteMeta.js';
 const FILE = new URL('../src/products.json', import.meta.url);
 
 test('products.json is formatted with 2-space indentation and a trailing newline', () => {
-  const text = fs.readFileSync(FILE, 'utf8');
+  // Git on Windows may check the file out with CRLF line endings; what it
+  // stores, and what the publish script writes, is LF.
+  const text = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
   assert.equal(text, JSON.stringify(JSON.parse(text), null, 2) + '\n');
 });
 
