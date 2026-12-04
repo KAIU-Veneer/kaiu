@@ -1084,7 +1084,7 @@ export const PRODUCTS = [
     species: 'Engineered Wood',
     idSpecies: 'Kayu Rekayasa',
     hiResImage: '/assets/hires/BERLIN CLOISONNE SQUARE.webp',
-    image: '/assets/image/BERLIN CLOISONNE SQUARE.webp?v=2',
+    image: '/assets/image/BERLIN CLOISONNE SQUARE.webp?v=3',
     bestFor: 'Boutique hotel lobbies, statement art panels, luxury bar fronts',
     idBestFor: 'lobi hotel butik, panel seni statement, muka bar mewah',
     finish: 'Matte',
