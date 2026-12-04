@@ -1,0 +1,45 @@
+# Deletes what the admin page leaves behind in Vercel Blob:
+#   - admin-uploads/...  older than 24 hours (photos from a form that was
+#                        never published, or a run that died before cleaning up)
+#   - admin-jobs/...     older than 30 days (job.json and status.json, kept a
+#                        month as a record of who published what)
+# The publish workflow already deletes each job's uploads when it ends; this
+# catches the rest. Runs daily, and by hand from the Actions tab.
+
+name: Clean up admin uploads
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC daily (10:17 in Jakarta)
+  workflow_dispatch:
+
+# It only reads the code; the Blob token is its own secret.
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanup-admin-uploads
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+  BLOB_ACCESS: private
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Delete old uploads and job records
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: node scripts/admin-job.mjs cleanup-old

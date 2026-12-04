@@ -1,0 +1,149 @@
+# Publishes one veneer change from the admin page (/studio).
+#
+# The admin page's API (batch 4) writes the job to Vercel Blob and starts this
+# workflow through a GitHub App, with a single input, job_id. Everything about
+# the product comes from the job in Blob, never from workflow inputs:
+#
+#   admin-jobs/<job_id>/job.json      what to publish (see scripts/publish-product.mjs)
+#   admin-uploads/<job_id>/<file>     the photographs job.json names
+#
+# The run checks the job, converts the photos, checks that only the catalogue
+# and photo folders changed, builds the site as a test, and only then makes
+# one commit on main. Vercel deploys main. A job that fails anywhere commits
+# nothing. Each step is a command in scripts/admin-job.mjs; README.md
+# ("Publishing from the admin page") explains the setup and how to test it.
+#
+# ---------------------------------------------------------------------------
+# Status file contract: admin-jobs/<job_id>/status.json
+# ---------------------------------------------------------------------------
+# The admin page polls this file (read it with useCache: false: the CDN may
+# otherwise serve a copy up to 60 seconds old).
+#
+#   {
+#     "state": "queued | processing | success | failed",
+#     "productUrl": "/products/<id>" or null,
+#     "commitSha": "<40 hex>" or null,
+#     "messageEn": "...",
+#     "messageId": "...",
+#     "errors": [{ "field": "...", "en": "...", "id": "..." }],
+#     "updatedAt": "ISO time"
+#   }
+#
+# - queued      written by the admin API when it starts this workflow.
+# - processing  written by this workflow once it has started.
+# - success     the change is on main. productUrl is the veneer's page (null
+#               after a delete); commitSha is the commit, or null if nothing
+#               needed to change. The site updates once Vercel has deployed.
+# - failed      nothing was committed. messageEn / messageId say why, in plain
+#               language, one problem per line; errors lists them per form
+#               field (field "_" or "job" means the job as a whole). A failure
+#               in the path guard, the build or the push gets the generic
+#               "Something went wrong; nothing was changed".
+#
+# If a run never starts, or dies before it can write anything (GitHub down,
+# npm ci failing), the file stays "queued" or "processing". The admin page
+# should then say it failed: "processing" older than 40 minutes (a run times
+# out after 30), or "queued" older than a few hours (runs wait their turn).
+
+name: Publish product
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: Job id from the admin page (a key in Vercel Blob, not product data)
+        required: true
+        type: string
+
+# Push to main, nothing else. The token can't touch issues, packages, other
+# workflows or settings.
+permissions:
+  contents: write
+
+# One publish at a time: the next one waits instead of colliding with this
+# one's commit. queue: max keeps up to 100 waiting (without it GitHub keeps
+# only the newest waiting run and cancels the one before it).
+concurrency:
+  group: publish-product
+  cancel-in-progress: false
+  queue: max
+
+env:
+  # The branch the change is committed to. To test in a fork or on a test
+  # branch, point this at that branch.
+  TARGET_BRANCH: main
+  # The Node version Vercel builds the site with (Project Settings > General).
+  NODE_VERSION: '22'
+  # 'private' or 'public': how the Blob store was created. See scripts/lib/adminBlob.mjs.
+  BLOB_ACCESS: private
+  # Never interpolate this into a script: read it as "$JOB_ID".
+  JOB_ID: ${{ inputs.job_id }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check the job id
+        id: check
+        run: |
+          if [[ ! "$JOB_ID" =~ ^[a-z0-9-]{16,64}$ ]]; then
+            echo "::error::job_id must be 16 to 64 lower-case letters, digits and dashes."
+            exit 1
+          fi
+          echo "WORK_DIR=$RUNNER_TEMP/kaiu-admin-job" >> "$GITHUB_ENV"
+
+      - name: Check out ${{ env.TARGET_BRANCH }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install
+        id: install
+        run: npm ci --no-audit --no-fund
+
+      - name: Report "processing"
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: node scripts/admin-job.mjs status processing
+
+      - name: Download the job
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: node scripts/admin-job.mjs fetch
+
+      # No Blob token from here until the report: these steps don't need it.
+      - name: Publish (check, convert, write)
+        run: node scripts/publish-product.mjs "$WORK_DIR/job"
+
+      - name: Check that only allowed paths changed
+        run: node scripts/admin-job.mjs guard
+
+      - name: Build the site as a test
+        run: npm run build
+
+      - name: Commit and push
+        run: node scripts/admin-job.mjs commit
+
+      - name: Start a Vercel deployment (only if VERCEL_DEPLOY_HOOK is set)
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: node scripts/admin-job.mjs deploy-hook
+
+      - name: Report the result
+        if: always() && steps.check.outcome == 'success' && steps.install.outcome == 'success'
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: node scripts/admin-job.mjs finish
+
+      - name: Delete the uploads
+        if: always() && steps.check.outcome == 'success' && steps.install.outcome == 'success'
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: node scripts/admin-job.mjs cleanup

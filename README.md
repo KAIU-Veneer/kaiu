@@ -29,6 +29,7 @@ The dev server runs the `api/` functions itself (see the `kaiu-api-routes` plugi
 - `scripts/build-image-sizes.mjs` writes the narrow display copies of the swatches and project photographs (`npm run images`). `src/imageSrc.js` is what the pages use to offer them.
 - `scripts/build-sitemap.mjs` writes `public/sitemap.xml` and `public/robots.txt` from the catalogue (`npm run sitemap`, and the first half of `npm run build`).
 - `scripts/lib/prerenderHtml.mjs` rewrites the built `index.html` for each page during `npm run build`.
+- `scripts/publish-product.mjs` adds, changes, hides or deletes one veneer; `scripts/admin-job.mjs` holds the other steps of the GitHub Action that runs it for the admin page (see "Publishing from the admin page").
 - `tests/` holds the tests (`npm test`, which runs Node's built-in `node --test`).
 - `scripts/build-icons.mjs` writes `favicon.ico`, `icon-192.png` and `apple-touch-icon.png` from the logo (`npm run icons`). Run it if the logo changes.
 - `api/` holds the server-side functions. They run on Vercel in production and inside the dev server locally.
@@ -194,6 +195,45 @@ and only writes inside those two files and the four photograph folders.
 Source photographs stay out of `public/`, which is copied into the build as is.
 Keep the originals in `photos-src/` (git-ignored) or in your own folders outside
 the repo.
+
+### Publishing from the admin page (the GitHub Action)
+
+When someone presses **Publish**, the admin API saves the job to Vercel Blob
+and starts `.github/workflows/publish-product.yml` with the job's id. The
+workflow downloads the job, runs `scripts/publish-product.mjs`, checks that
+only `src/products.json`, `src/roomViews.json` and the four photograph folders
+changed, runs `npm run build` as a test, then makes one commit on `main` as
+"KAIU Admin". Vercel deploys it. If any step fails, nothing is committed. It
+reports back in `admin-jobs/<id>/status.json` (the format is at the top of the
+workflow) and deletes the uploads. Runs wait their turn, one at a time. Each
+step is a command in `scripts/admin-job.mjs`.
+
+`.github/workflows/cleanup-admin-uploads.yml` runs every day. It deletes
+uploads older than 24 hours and job records older than 30 days. GitHub pauses
+scheduled workflows after 60 days with no commits; re-enable it from the
+Actions tab if that happens.
+
+Setup, in the GitHub repository's **Settings > Secrets and variables > Actions**:
+
+- `BLOB_READ_WRITE_TOKEN` (required): the same value as the Vercel project's
+  env var (Vercel > Storage > the Blob store > `.env.local` tab). The store is
+  expected to be **private**; if it was created public, change `BLOB_ACCESS`
+  at the top of both workflows.
+- `VERCEL_DEPLOY_HOOK` (optional): a deploy hook URL for `main` (Vercel >
+  Project Settings > Git > Deploy Hooks). This is only needed if Vercel stops
+  deploying the bot's commits. Today it deploys them: the repository is public,
+  and Vercel checks commit authors only on private repositories. If the
+  repository is made private, either add this secret, or the bot's commits
+  will show "Deployment blocked" in Vercel.
+
+`main` has no branch protection today. If you add any (required reviews, status
+checks, signed commits, or a ruleset that limits who can push), the workflow's
+push will be refused. In that case, allow GitHub Actions to bypass it.
+
+To see what a run did, open the repository's **Actions** tab, then **Publish
+product**. The log shows the action and the veneer's name, never the job's
+details or any secret. To run a job by hand, use **Run workflow** with its id;
+the job and its photos must still be in Blob.
 
 ### Changing the room
 
