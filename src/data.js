@@ -1490,6 +1490,7 @@ export const PRODUCTS = [
     tones: ['cool', 'dark'],
     species: 'Engineered Wood',
     idSpecies: 'Kayu Rekayasa',
+    hiResImage: '/assets/hires/BERLIN SHADOW SANDALWOOD.png',
     image: '/assets/image/BERLIN SHADOW SANDALWOOD.webp?v=2',
     bestFor: 'Modern cabinetry, sleek wall paneling, commercial interiors',
     idBestFor: 'kabinet modern, panel dinding ramping, interior komersial',
