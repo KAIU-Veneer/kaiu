@@ -13,24 +13,18 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import sharp from 'sharp';
 import { HIRES_DIR, HIRES_WEB_DIR } from '../src/hiRes.js';
 import { mb } from './lib/format.mjs';
+import { webSheet } from './lib/images.mjs';
 
 const SRC = path.join('public', HIRES_DIR);
 const OUT = path.join('public', HIRES_WEB_DIR);
-const LONG_SIDE = 3072; // ~1.25 px per mm across a 2440 mm sheet
-const QUALITY = 82;
 
 const isUpToDate = (src, out) => fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(src).mtimeMs;
 
 async function convert(src, out) {
-  await sharp(src)
-    .rotate() // honour EXIF orientation
-    .resize({ width: LONG_SIDE, height: LONG_SIDE, fit: 'inside', withoutEnlargement: true })
-    .removeAlpha() // sheets are opaque; alpha only costs bytes
-    .webp({ quality: QUALITY, effort: 5 })
-    .toFile(out);
+  // Settings live in scripts/lib/images.mjs, shared with the publish script.
+  await webSheet(src).toFile(out);
 }
 
 fs.mkdirSync(OUT, { recursive: true });

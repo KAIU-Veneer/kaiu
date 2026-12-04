@@ -7,9 +7,16 @@
 export const HIRES_DIR = '/assets/hires/';
 export const HIRES_WEB_DIR = '/assets/hires-web/';
 
-/** '/assets/hires/NAME.png' -> '/assets/hires-web/NAME.webp' */
-export const webSheetUrl = (hiResUrl) =>
-  hiResUrl.replace(HIRES_DIR, HIRES_WEB_DIR).replace(/\.[^./]+$/, '.webp');
+/**
+ * '/assets/hires/NAME.png' -> '/assets/hires-web/NAME.webp'. A cache query
+ * ('?v=2', added when a sheet is replaced under the same name) is kept, so
+ * the web copy is fetched fresh too.
+ */
+export const webSheetUrl = (hiResUrl) => {
+  const [file, query] = hiResUrl.split('?');
+  const web = file.replace(HIRES_DIR, HIRES_WEB_DIR).replace(/\.[^./]+$/, '.webp');
+  return query ? `${web}?${query}` : web;
+};
 
 /** <img onError>: if the web copy hasn't been generated yet, show the original. */
 export const fallBackTo = (originalUrl) => (e) => {

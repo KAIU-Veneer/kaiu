@@ -21,11 +21,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import sharp from 'sharp';
+import { roomView } from './lib/images.mjs';
 import { OUT, writeManifest } from './lib/roomViews.mjs';
 
 const RENDERS = process.env.RENDERS || 'photos-src/room-renders';
-const WEBP_QUALITY = 84;
 
 const force = process.argv.includes('--force');
 const mtime = (f) => (fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0);
@@ -62,7 +61,7 @@ for (const [name, views] of [...veneers].sort(([a], [b]) => a.localeCompare(b)))
 
   fs.mkdirSync(dest, { recursive: true });
   for (const [i, view] of views.entries()) {
-    await sharp(view.file).webp({ quality: WEBP_QUALITY, effort: 5 }).toFile(path.join(dest, `${i + 1}.webp`));
+    await roomView(view.file).toFile(path.join(dest, `${i + 1}.webp`));
   }
   // Drop views left over from a previous run with more renders.
   for (let n = views.length + 1; fs.existsSync(path.join(dest, `${n}.webp`)); n += 1) {

@@ -125,7 +125,71 @@ Say you shot `BERLIN PEARL STRIPES` and rendered it from three cameras:
 
 Nothing here needs Blender. `npm run rooms` is only for veneers you have *not*
 rendered: it composites the sheet onto the room instead, and it skips any veneer
-that has renders of its own.
+that has renders of its own. It also skips any veneer whose room views were
+published from the admin page: the publish script leaves a `.admin-room-views`
+file in that veneer's folder, and hand renders uploaded there are never
+replaced by a composite. Delete that file to let `npm run rooms` composite the
+veneer again.
+
+### Publishing a veneer from the command line (the manual fallback)
+
+The admin page's **Publish** runs `scripts/publish-product.mjs` in a GitHub
+Action. The same script works by hand, which is the way to add, change, hide or
+delete a veneer if the admin page is ever broken. It does every step above in
+one go: it checks the details and the photographs, converts them (swatch to
+WebP with its `w400`/`w800` copies, the hi-res sheet re-encoded with its web
+copy, room views to WebP), updates `src/roomViews.json` and `src/products.json`,
+and only writes inside those two files and the four photograph folders.
+
+1. Make a folder anywhere outside the repo, holding the photographs and a
+   `job.json`:
+
+   ```json
+   {
+     "jobId": "athens-new-oak",
+     "action": "create",
+     "product": {
+       "name": "Athens New Oak",
+       "collection": "athens",
+       "tones": ["warm"],
+       "species": "White Oak (Quercus alba)",
+       "idSpecies": "Oak Putih (Quercus alba)",
+       "longDesc": "...",
+       "idLongDesc": "..."
+     },
+     "files": {
+       "swatch": "swatch.png",
+       "hires": "sheet.png",
+       "renders": ["room-1.png", "room-2.png", "room-3.png"]
+     }
+   }
+   ```
+
+   - `action` is `create`, `update`, `hide`, `unhide` or `delete`. The fields
+     are the ones in `src/productSchema.js` (`bestFor`, `finish`, `dimension`
+     and their Indonesian `id...` versions are optional).
+   - `update` names the veneer by `"id"` and changes only what it is given: a
+     missing file keeps the current photograph, `"renders": []` removes the
+     room views. Replacing a photograph adds or raises its `?v=` for you.
+   - `hide`, `unhide` and `delete` need only `"product": { "id": "..." }`.
+     Delete refuses a veneer that a project or the site's code still uses;
+     hide it instead.
+   - Photographs may be PNG, JPEG or WebP. The minimum sizes and file-size caps
+     are at the top of the script, with the reasons.
+
+2. Try it without changing anything, then for real:
+
+   ```
+   node scripts/publish-product.mjs "C:/path/to/job-folder" --dry-run
+   node scripts/publish-product.mjs "C:/path/to/job-folder"
+   ```
+
+   It prints what it wrote and saves the details, or the reasons it refused (in
+   English and Indonesian), in `result.json` in the job folder. On a refusal
+   nothing has been changed.
+
+3. Check it with `npm run dev`, then commit the changed files (`git status`
+   lists them) and push. Vercel deploys from `main`.
 
 Source photographs stay out of `public/`, which is copied into the build as is.
 Keep the originals in `photos-src/` (git-ignored) or in your own folders outside

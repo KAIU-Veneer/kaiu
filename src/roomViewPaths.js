@@ -6,7 +6,8 @@
  */
 export const ROOM_VIEWS_DIR = '/assets/room-views/';
 
-/** '/assets/hires/ATHENS ALMOND OAK.png' -> 'ATHENS ALMOND OAK' */
-export const sheetName = (hiResUrl) => decodeURIComponent(hiResUrl.split('/').pop()).replace(/\.[^.]+$/, '');
+/** '/assets/hires/ATHENS ALMOND OAK.png?v=2' -> 'ATHENS ALMOND OAK' (any cache query is dropped). */
+export const sheetName = (hiResUrl) =>
+  decodeURIComponent(hiResUrl.split('?')[0].split('/').pop()).replace(/\.[^.]+$/, '');
 
 export const roomViewUrl = (name, view, version) => `${ROOM_VIEWS_DIR}${name}/${view}.webp?v=${version}`;

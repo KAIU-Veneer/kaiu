@@ -8,7 +8,11 @@
  *                            minutes), then composite every veneer
  *
  * Veneers with renders in photos-src/room-renders are left alone; those are
- * published by build-room-renders.mjs, which always wins.
+ * published by build-room-renders.mjs, which always wins. So are veneers whose
+ * room views were published from the admin page: their folder holds a
+ * marker file (ADMIN_MARKER in scripts/lib/roomViews.mjs), and hand renders
+ * uploaded there must never be replaced by a composite. Delete the marker to
+ * let this script composite that veneer again.
  *
  * Rendering reads the room .blend (ROOM_BLEND, default: two folders above the
  * repo) and writes passes to models-src/room-passes. Compositing needs those
@@ -23,16 +27,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import sharp from 'sharp';
 import { PRODUCTS } from '../src/data.js';
 import { sheetName } from '../src/roomViewPaths.js';
-import { OUT, writeManifest } from './lib/roomViews.mjs';
+import { roomView } from './lib/images.mjs';
+import { OUT, writeManifest, adminManaged } from './lib/roomViews.mjs';
 
 const PASSES = 'models-src/room-passes';
 const RENDERS = process.env.RENDERS || 'photos-src/room-renders';
 const BLENDER = process.env.BLENDER || 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe';
 const ROOM_BLEND = process.env.ROOM_BLEND || '../../kaiu new model.blend';
-const WEBP_QUALITY = 84;
 
 // Site order of the cameras, first to last. Anything not listed follows in
 // render order.
@@ -81,7 +84,8 @@ const views = cameras.map((cam, i) => ({ camera: cam.name, file: `${i + 1}.webp`
 
 // One job per distinct sheet; several products could share one. Veneers you
 // rendered by hand win, so compositing never overwrites them (see
-// build-room-renders.mjs).
+// build-room-renders.mjs), and so do veneers whose views were published from
+// the admin page (scripts/publish-product.mjs marks their folder).
 const rendered = new Set(
   fs.existsSync(RENDERS)
     ? fs.readdirSync(RENDERS).map((f) => /^(.+?)\s+\d+\.\w+$/.exec(f)?.[1]).filter(Boolean)
@@ -90,7 +94,7 @@ const rendered = new Set(
 const sheets = new Map();
 for (const p of PRODUCTS) {
   const name = p.hiResImage && sheetName(p.hiResImage);
-  if (name && !rendered.has(name)) sheets.set(name, path.join('public', p.hiResImage));
+  if (name && !rendered.has(name) && !adminManaged(name)) sheets.set(name, path.join('public', p.hiResImage.split('?')[0]));
 }
 
 const isStale = (name, sheet) => {
@@ -113,9 +117,7 @@ if (jobs.length) {
     const dest = path.join(OUT, name);
     fs.mkdirSync(dest, { recursive: true });
     for (const view of views) {
-      await sharp(path.join(tmp, name, `${view.camera}.png`))
-        .webp({ quality: WEBP_QUALITY, effort: 5 })
-        .toFile(path.join(dest, view.file));
+      await roomView(path.join(tmp, name, `${view.camera}.png`)).toFile(path.join(dest, view.file));
     }
     console.log(`  ${name}`);
   }

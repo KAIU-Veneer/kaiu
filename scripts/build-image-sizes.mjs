@@ -24,15 +24,14 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import sharp from 'sharp';
+import { sizedCopy, SWATCH_COPY_WIDTHS } from './lib/images.mjs';
 
-const QUALITY = 78;
 const force = process.argv.includes('--force');
 const mtime = (f) => (fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0);
 
 /** Every folder holding originals, and the widths wanted for each. */
 function sources() {
-  const found = [{ dir: 'public/assets/image', widths: [400, 800] }];
+  const found = [{ dir: 'public/assets/image', widths: SWATCH_COPY_WIDTHS }];
   const projects = 'public/assets/projects';
   if (fs.existsSync(projects)) {
     for (const entry of fs.readdirSync(projects, { withFileTypes: true })) {
@@ -58,10 +57,7 @@ for (const { dir, widths } of sources()) {
       const from = path.join(dir, name);
       const to = path.join(out, name);
       if (force || mtime(to) < mtime(from)) {
-        await sharp(from)
-          .resize({ width, withoutEnlargement: true })
-          .webp({ quality: QUALITY, effort: 6 })
-          .toFile(to);
+        await sizedCopy(from, width).toFile(to);
         written += 1;
       }
     }
