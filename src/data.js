@@ -1082,7 +1082,7 @@ export const PRODUCTS = [
     dimension: '2500 x 640 x 0.4mm',
     species: 'Engineered Wood',
     idSpecies: 'Kayu Rekayasa',
-    image: '/assets/image/BERLIN CLOISONNE SQUARE.webp',
+    image: '/assets/image/BERLIN CLOISONNE SQUARE.webp?v=2',
     bestFor: 'Boutique hotel lobbies, statement art panels, luxury bar fronts',
     idBestFor: 'lobi hotel butik, panel seni statement, muka bar mewah',
     finish: 'Matte',
