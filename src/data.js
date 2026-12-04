@@ -2099,10 +2099,10 @@ export const PRODUCTS = [
     // The same veneer as Cannes Birchwood, carried in both collections, so it
     // points at the one set of photographs. The download is renamed after the
     // product rather than after the file; see ProductDetail.
-    image: '/assets/image/CANNES BIRCHWOOD.webp',
+    image: '/assets/image/CANNES BIRCHWOOD.webp?v=2',
     hiResImage: '/assets/hires/CANNES BIRCHWOOD.jpeg',
-    longDesc: "Cairo Tuscan is wild and heavily figured. Bold, contour-like swirls and dark, eye-like knots run across a pale pinkish-beige ground, a striking piece of natural pattern.",
-    idLongDesc: "Cairo Tuscan adalah yang liar dengan figur yang kaya. Pusaran tegas menyerupai garis kontur dan mata kayu gelap tersebar di atas latar krem kemerahmudaan yang pucat, pola alami yang mencolok."
+    longDesc: "Cairo Tuscan is wild and heavily figured. Contour-like swirls and soft, eye-like knots in golden brown run across a pale, creamy sand ground, a striking piece of natural pattern.",
+    idLongDesc: "Cairo Tuscan memiliki figur yang liar dan kaya. Pusaran menyerupai garis kontur dan mata kayu lembut berwarna cokelat keemasan tersebar di atas latar krem pasir yang pucat, pola alami yang mencolok."
   },
   {
     id: 'cairo-vanilla-oak',
@@ -2146,14 +2146,14 @@ export const PRODUCTS = [
     dimension: '2500 x 640 x 0.4mm',
     species: 'Birch (Betula)',
     idSpecies: 'Birch (Betula)',
-    image: '/assets/image/CANNES BIRCHWOOD.webp',
+    image: '/assets/image/CANNES BIRCHWOOD.webp?v=2',
     hiResImage: '/assets/hires/CANNES BIRCHWOOD.jpeg',
     bestFor: 'Statement art panels, boutique hospitality, dramatic focal points',
     idBestFor: 'panel seni statement, hospitality butik, titik fokus dramatis',
     finish: 'Matte lacquer',
     idFinish: 'Pelapis Matte',
-    longDesc: "Cannes Birchwood is a with a wild, heavily figured grain. Bold, contour-like swirls and dark, eye-like knots cover a pale pinkish-beige ground, giving it the look of natural artwork.",
-    idLongDesc: "Cannes Birchwood adalah dengan serat liar yang kaya figur. Pusaran tegas menyerupai garis kontur dan mata kayu gelap memenuhi latar krem kemerahmudaan yang pucat, memberinya tampilan seperti karya seni alam."
+    longDesc: "Cannes Birchwood has a wild, heavily figured grain. Bold, contour-like swirls edged in golden brown flow across a pale, creamy sand ground, giving it the look of natural artwork.",
+    idLongDesc: "Cannes Birchwood memiliki serat liar yang kaya figur. Pusaran tegas menyerupai garis kontur dengan tepian cokelat keemasan mengalir di atas latar krem pasir yang pucat, memberinya tampilan seperti karya seni alam."
   },
   {
     id: 'cannes-blonde-oak',
@@ -2179,13 +2179,13 @@ export const PRODUCTS = [
     tones: ['warm'],
     species: 'Engineered Wood',
     idSpecies: 'Kayu Rekayasa',
-    image: '/assets/image/CANNES BOX WOOD.webp?v=3',
+    image: '/assets/image/CANNES BOX WOOD.webp?v=4',
     bestFor: 'Corporate casework, fine modern furniture, seamless architectural panels',
     idBestFor: 'kabinet korporat, furnitur modern halus, panel arsitektural tanpa sambungan',
     finish: 'Satin polish',
     idFinish: 'Poles Satin',
-    longDesc: "Cannes Box Wood delivers an impeccably straight, consistent linear grain with a warm, reddish-brown copper tone. Its uniform pattern suits sleek commercial and residential interiors.",
-    idLongDesc: "Cannes Box Wood menghadirkan serat linear yang sangat lurus dan konsisten dengan nuansa tembaga cokelat kemerahan yang hangat. Polanya yang seragam cocok untuk interior komersial dan hunian dengan tampilan elegan."
+    longDesc: "Cannes Box Wood delivers an impeccably straight, consistent linear grain in a warm, golden tan brown. Its uniform pattern suits sleek commercial and residential interiors.",
+    idLongDesc: "Cannes Box Wood menghadirkan serat linear yang sangat lurus dan konsisten dalam warna cokelat tan keemasan yang hangat. Polanya yang seragam cocok untuk interior komersial dan hunian dengan tampilan elegan."
   },
   {
     id: 'cannes-butter-walnut',
@@ -2499,10 +2499,10 @@ export const PRODUCTS = [
     name: 'Cannes Sunset Teak',
     collection: 'cannes',
     collectionLabel: 'Cannes',
-    tones: ['light', 'warm'],
+    tones: ['warm'],
     species: 'Teak (Tectona grandis)',
     idSpecies: 'Jati (Tectona grandis)',
-    image: '/assets/image/CANNES SUNSET TEAK.webp?v=2',
+    image: '/assets/image/CANNES SUNSET TEAK.webp?v=3',
     bestFor: 'Mid-century furniture, warm architectural paneling, luxury marine-inspired spaces',
     idBestFor: 'furnitur mid-century, panel arsitektural hangat, ruang mewah bernuansa laut',
     finish: 'Satin oil',
