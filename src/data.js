@@ -2297,13 +2297,13 @@ export const PRODUCTS = [
     tones: ['warm'],
     species: 'Teak (Tectona grandis)',
     idSpecies: 'Jati (Tectona grandis)',
-    image: '/assets/image/CANNES GOLDEN TEAK.webp?v=2',
+    image: '/assets/image/CANNES GOLDEN TEAK.webp?v=3',
     hiResImage: '/assets/hires/CANNES GOLDEN TEAK.png',
     bestFor: 'Marine-inspired interiors, modern organic spaces, premium casework',
     idBestFor: 'interior bernuansa laut, ruang organik modern, kabinet premium',
     finish: 'Clear matte',
     idFinish: 'Matte bening',
-    longDesc: "Cannes Golden Teak has the straight grain and warm, honey-gold tone that teak is prized for. The clean brings natural warmth to contemporary, high-end architecture.",
+    longDesc: "Cannes Golden Teak has the straight grain and warm, honey-gold tone that teak is prized for. The clean grain brings natural warmth to contemporary, high-end architecture.",
     idLongDesc: "Cannes Golden Teak memiliki serat lurus dan warna emas madu yang hangat, yang membuat jati begitu dihargai. Seratnya yang bersih membawa kehangatan alami ke arsitektur kontemporer kelas atas."
   },
   {
@@ -3421,17 +3421,17 @@ export const PRODUCTS = [
     name: 'Zurich Foresta',
     collection: 'zurich',
     collectionLabel: 'Zurich',
-    tones: ['light', 'colorful'],
+    tones: ['colorful'],
     species: 'Dyed Maple (Acer)',
     idSpecies: 'Maple Diwarnai (Acer)',
     hiResImage: '/assets/hires/ZURICH FORESTA.png',
-    image: '/assets/image/ZURICH FORESTA.webp?v=2',
+    image: '/assets/image/ZURICH FORESTA.webp?v=3',
     bestFor: 'Tranquil spa environments, ethereal bedroom suites, unique boutique design',
     idBestFor: 'ruang spa yang tenang, kamar tidur bernuansa lembut, desain butik yang unik',
     finish: 'Soft matte',
     idFinish: 'Matte lembut',
-    longDesc: "Zurich Foresta turns a heavily figured, blistered grain into something close to a dream of a forest. Dyed in soft pale blue, green and misty grey, the swirls recall dappled light and shade under trees.",
-    idLongDesc: "Zurich Foresta mengubah serat bergelembung yang kaya figur menjadi sesuatu yang mendekati mimpi tentang hutan. Diwarnai biru pucat, hijau, dan abu-abu berkabut yang lembut, pusarannya mengingatkan pada cahaya dan bayangan di bawah pepohonan."
+    longDesc: "Zurich Foresta turns a heavily figured, blistered grain into something close to a dream of a forest. Dyed a muted olive and sage green, the swirls recall dappled light and shade under trees.",
+    idLongDesc: "Zurich Foresta mengubah serat bergelembung yang kaya figur menjadi sesuatu yang mendekati mimpi tentang hutan. Diwarnai hijau zaitun dan sage yang redup, pusarannya mengingatkan pada cahaya dan bayangan di bawah pepohonan."
   },
   {
     id: 'zurich-midnight',
