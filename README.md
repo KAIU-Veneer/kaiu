@@ -18,7 +18,9 @@ The dev server runs the `api/` functions itself (see the `kaiu-api-routes` plugi
 
 - `src/App.jsx` is the shell (header/footer) plus `react-router-dom` routes.
 - `src/pages/` holds one `.jsx` and matching `.css` per page: `Home`, `About`, `Products`, `ProductDetail`, `Projects`, `ProjectDetail`, `Services`, `Contact`, `NotFound`.
-- `src/data.js` holds the veneer products, the projects, and the services list. Edit copy and colors here.
+- `src/products.json` is the veneer catalogue: one object per veneer, in the order the site lists them, with the Indonesian text in the `id`-prefixed fields. It is plain JSON (2-space indentation, trailing newline) so the admin page can edit it safely. A veneer with `"hidden": true` stays in the file but disappears from the public site: the listings, home page, project and service links, sitemap and prerendered pages, and its address shows the not-found page.
+- `src/data.js` reads the catalogue and exports it as `PRODUCTS` (visible veneers, what every page uses) and `ALL_PRODUCTS` (hidden ones too, for the admin). It also holds the projects, the services list and the collection taglines. Edit copy here.
+- `src/productSchema.js` holds the rules every veneer follows (fields, lengths, collections, tones, how a name becomes its id and file names) and `validateProduct`, shared by the admin page, its API and the publish script.
 - `src/components/` holds `Header`, `Footer`, `Component1` (nav link), `LanguageSwitch`, `ProductVisual`, `RoomViews`, `WhatsAppButton`, and `Shared.jsx` (Swatch, ProjectCard, woodgrain filter).
 - `src/index.css` holds the design tokens (colors, type, spacing scale) plus shared classes (`.eyebrow`, `.pill-btn`, `.swatch`, `.project-card`, `.page-section`, etc.) reused across pages.
 - `scripts/build-room-renders.mjs` publishes the room renders you make by hand (`npm run rooms:renders`).
@@ -26,6 +28,8 @@ The dev server runs the `api/` functions itself (see the `kaiu-api-routes` plugi
 - `scripts/build-veneer-textures.mjs` makes web copies of the hi-res sheets for the page preview (`npm run textures`).
 - `scripts/build-image-sizes.mjs` writes the narrow display copies of the swatches and project photographs (`npm run images`). `src/imageSrc.js` is what the pages use to offer them.
 - `scripts/build-sitemap.mjs` writes `public/sitemap.xml` and `public/robots.txt` from the catalogue (`npm run sitemap`, and the first half of `npm run build`).
+- `scripts/lib/prerenderHtml.mjs` rewrites the built `index.html` for each page during `npm run build`.
+- `tests/` holds the tests (`npm test`, which runs Node's built-in `node --test`).
 - `scripts/build-icons.mjs` writes `favicon.ico`, `icon-192.png` and `apple-touch-icon.png` from the logo (`npm run icons`). Run it if the logo changes.
 - `api/` holds the server-side functions. They run on Vercel in production and inside the dev server locally.
 - `public/assets/` holds the logo, icons, and veneer imagery.
@@ -72,7 +76,7 @@ Both write `public/assets/room-views/<VENEER NAME>/<n>.webp` and then rebuild `s
 Everything is keyed on the veneer's name in capitals. A file called
 `BERLIN PEARL STRIPES.png` belongs to the product named `Berlin Pearl Stripes`,
 and nothing matches up if the two disagree, so start by checking the name
-against `src/data.js`.
+against `src/products.json`.
 
 Say you shot `BERLIN PEARL STRIPES` and rendered it from three cameras:
 
@@ -82,11 +86,11 @@ Say you shot `BERLIN PEARL STRIPES` and rendered it from three cameras:
    cp "../image components/photo plank/BERLIN PEARL STRIPES.png" "public/assets/hires/"
    ```
 
-2. **Point the product at it.** In `src/data.js`, find that product and add one
-   line above its `image:` line:
+2. **Point the product at it.** In `src/products.json`, find that product and
+   add one line above its `"image"` line:
 
-   ```js
-   hiResImage: '/assets/hires/BERLIN PEARL STRIPES.png',
+   ```json
+   "hiResImage": "/assets/hires/BERLIN PEARL STRIPES.png",
    ```
 
    This is what "Download Hi-Res" serves and what the preview below the swatch
@@ -116,7 +120,7 @@ Say you shot `BERLIN PEARL STRIPES` and rendered it from three cameras:
 5. **Look at it.** `npm run dev`, then open the product page and click through
    the room views.
 
-6. **Ship it.** Commit `src/data.js`, `src/roomViews.json` and the new files
+6. **Ship it.** Commit `src/products.json`, `src/roomViews.json` and the new files
    under `public/assets/`, then push. Vercel deploys from `main`.
 
 Nothing here needs Blender. `npm run rooms` is only for veneers you have *not*
@@ -162,7 +166,8 @@ the small copy on an ordinary screen and a larger one on a dense screen. So:
   `npm run images`, and commit the originals together with the new `w400`/`w800`
   files. The command only touches what is new or changed.
 - **Replacing one under a name that already exists.** Run `npm run images`
-  again, and add a `?v=2` (then `?v=3`, ...) to that photograph's `src` in
+  again, and add a `?v=2` (then `?v=3`, ...) to that photograph's address: a
+  swatch's `image` in `src/products.json`, a project photograph's `src` in
   `src/data.js`. Anyone who has already seen the old one is holding it in their
   browser cache for a day, and the query is what tells them to fetch yours.
 
@@ -174,7 +179,8 @@ page its own, and the wording lives in two places:
 
 - the fixed pages take theirs from `meta` in `src/LanguageContext.jsx`, in both
   languages;
-- a veneer and a project take theirs from their own record in `src/data.js`,
+- a veneer and a project take theirs from their own record in
+  `src/products.json` and `src/data.js`,
   through the helpers in `src/siteMeta.js`.
 
 The hook also writes the canonical link, which names the one address a page

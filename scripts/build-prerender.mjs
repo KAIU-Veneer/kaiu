@@ -18,6 +18,10 @@
  * The <noscript> block is rewritten per page too. It is invisible to anyone
  * with JavaScript, and it is what a crawler reads on its first pass, so it
  * carries the page's own words rather than the site's.
+ *
+ * The HTML rewriting itself is in scripts/lib/prerenderHtml.mjs, which inserts
+ * text with replacer functions so a `$` in a description comes out as written.
+ * Hidden veneers are not in PRODUCTS, so they get no page here.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,16 +37,10 @@ import {
   shortProductName,
   sitemapPaths,
 } from '../src/siteMeta.js';
+import { esc, render as renderPage } from './lib/prerenderHtml.mjs';
 
 const DIST = 'dist';
 const shell = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
-
-/** The five characters that must not appear raw in markup or an attribute. */
-const esc = (s) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-/** Inside a JSON-LD <script> only the closing-tag sequence needs breaking up. */
-const jsonLd = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 /** `/assets/image/OSLO X.webp` -> the absolute, encoded 800px copy. */
 const socialImage = (image) => {
@@ -51,59 +49,8 @@ const socialImage = (image) => {
   return SITE_URL + encodeURI(`${file.slice(0, cut)}/w800${file.slice(cut)}`);
 };
 
-/** Replaces the content of one <meta> by its name or property attribute. */
-const setMeta = (html, attr, key, value) => {
-  const re = new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`);
-  if (!re.test(html)) return html;
-  return html.replace(re, `$1${esc(value)}$2`);
-};
-
-const OG_LOCALE = { en: 'en_US', id: 'id_ID' };
-
-function render(route, page, lang = 'en') {
-  let html = shell;
-  const url = SITE_URL + pathInLang(route, lang);
-
-  html = html.replace(/<html lang="[^"]*">/, `<html lang="${lang}">`);
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(page.title)}</title>`);
-  html = setMeta(html, 'name', 'description', page.description);
-  html = setMeta(html, 'property', 'og:title', page.title);
-  html = setMeta(html, 'property', 'og:description', page.description);
-  html = setMeta(html, 'property', 'og:url', url);
-  html = setMeta(html, 'property', 'og:type', page.ogType || 'website');
-  html = setMeta(html, 'property', 'og:locale', OG_LOCALE[lang]);
-  html = setMeta(html, 'property', 'og:locale:alternate', OG_LOCALE[lang === 'en' ? 'id' : 'en']);
-  if (page.image) html = setMeta(html, 'property', 'og:image', page.image);
-  html = html.replace(
-    /<link rel="canonical" href="[^"]*">/,
-    `<link rel="canonical" href="${esc(url)}">\n` +
-      `<link rel="alternate" hreflang="en" href="${esc(SITE_URL + route)}">\n` +
-      `<link rel="alternate" hreflang="id" href="${esc(SITE_URL + pathInLang(route, 'id'))}">\n` +
-      `<link rel="alternate" hreflang="x-default" href="${esc(SITE_URL + route)}">`
-  );
-
-  if (page.schema?.length) {
-    const scripts = page.schema
-      .map((data) => `<script type="application/ld+json" class="page-ld">\n${jsonLd(data)}\n</script>`)
-      .join('\n');
-    html = html.replace('</head>', `${scripts}\n</head>`);
-  }
-
-  // The trail carries the id useDocumentMeta looks for, so React replaces
-  // this one when the visitor navigates instead of leaving two on the page.
-  if (page.breadcrumbs) {
-    html = html.replace(
-      '</head>',
-      `<script type="application/ld+json" id="breadcrumbs-ld">\n${jsonLd(page.breadcrumbs)}\n</script>\n</head>`
-    );
-  }
-
-  if (page.noscript) {
-    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, `<noscript>\n${page.noscript}\n</noscript>`);
-  }
-
-  return html;
-}
+/** One page's HTML from the built shell; see scripts/lib/prerenderHtml.mjs. */
+const render = (route, page, lang = 'en') => renderPage(shell, route, page, lang);
 
 /** The words a page is built from, in each language. */
 const WORDS = {

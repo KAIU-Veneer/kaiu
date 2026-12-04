@@ -19,7 +19,7 @@ function displayName(name, collectionLabel) {
 }
 
 const TONE_OPTIONS = ['light', 'warm', 'cool', 'dark', 'colorful'];
-// Each veneer carries its tones in data.js, read from the colour of its
+// Each veneer carries its tones in products.json, read from the colour of its
 // swatch, so rewording a description never moves it between filters.
 function productTones(product) {
   return product.tones || ['warm'];

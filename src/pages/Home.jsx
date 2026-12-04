@@ -19,7 +19,10 @@ const SHEET_IDS = [
   'athens-java-smoked-oak',
   'berlin-black-oakwood',
 ];
-const SHEETS = SHEET_IDS.map((id) => PRODUCTS.find((p) => p.id === id));
+// A hidden veneer is not in PRODUCTS, so it simply drops out of the row.
+const SHEETS = SHEET_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
+// The burl opens first; if it is hidden, the first sheet does.
+const FIRST_OPEN_SHEET = Math.max(0, SHEETS.findIndex((p) => p.id === 'cannes-oak-burl'));
 
 // A project may name its own photograph for this page; otherwise its lead one.
 const homePhoto = (project) => project.homeImage || project.images[0];
@@ -87,7 +90,7 @@ export default function Home() {
   }, [heroProjects.length, heroPaused, slide]);
 
   const materialRef = useReveal();
-  const [openSheet, setOpenSheet] = useState(3);
+  const [openSheet, setOpenSheet] = useState(FIRST_OPEN_SHEET);
   const sheet = SHEETS[openSheet];
   const processRef = useReveal();
   const worksRef = useReveal();
@@ -218,8 +221,12 @@ export default function Home() {
             ))}
           </div>
           <figcaption className="sheet-caption" aria-live="polite">
-            <span className="sheet-collection">{t.productDetail.collectionOf.replace('{name}', sheet.collectionLabel)}</span>
-            <Link to={`/products/${sheet.id}`}>{sheet.name.replace(`${sheet.collectionLabel} `, '')} <span aria-hidden="true">→</span></Link>
+            {sheet && (
+              <>
+                <span className="sheet-collection">{t.productDetail.collectionOf.replace('{name}', sheet.collectionLabel)}</span>
+                <Link to={`/products/${sheet.id}`}>{sheet.name.replace(`${sheet.collectionLabel} `, '')} <span aria-hidden="true">→</span></Link>
+              </>
+            )}
           </figcaption>
         </figure>
 

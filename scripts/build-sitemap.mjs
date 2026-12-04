@@ -4,7 +4,8 @@
  *   npm run sitemap     write them now
  *
  * It also runs as the first half of `npm run build`, so a deploy can never
- * ship a sitemap that disagrees with src/data.js.
+ * ship a sitemap that disagrees with the catalogue (src/products.json, read
+ * through src/data.js; hidden veneers are left out).
  *
  * The site needs one more than most. The collections page shows four veneers
  * and reveals the rest behind a "Show more" button, and a crawler does not
