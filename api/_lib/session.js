@@ -63,19 +63,24 @@ export async function verifyToken(env, use, token, now) {
   }
 }
 
-/** The name to show and to put in commit messages: Google's name, else the part of the email before "@". */
-export function displayName(name, email) {
+/**
+ * The name to show and to put in commit messages: Google's name, else "Staff".
+ * Never taken from the email address, and a name containing "@" is refused too:
+ * the repository is public and the part before "@" is most of an address.
+ */
+export function displayName(name) {
   const clean = (value) =>
     String(value ?? '')
       .replace(/[\u0000-\u001f\u007f<>]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 100);
-  return clean(name) || clean(String(email ?? '').split('@')[0]) || 'Staff';
+  const shown = clean(name);
+  return shown && !shown.includes('@') ? shown : 'Staff';
 }
 
 export const signSession = (env, { email, name }, now) =>
-  signToken(env, 'session', { email: email.toLowerCase(), name: displayName(name, email) }, SESSION_SECONDS, now);
+  signToken(env, 'session', { email: email.toLowerCase(), name: displayName(name) }, SESSION_SECONDS, now);
 
 /** Reads the Cookie header into { name: value }. */
 export function parseCookies(header) {
@@ -111,5 +116,5 @@ export async function currentUser(req, env = process.env, now) {
   const claims = await verifyToken(env, 'session', token, now);
   if (!claims || typeof claims.email !== 'string') return null;
   if (!isAllowedEmail(claims.email, env)) return null;
-  return { email: claims.email, name: displayName(claims.name, claims.email) };
+  return { email: claims.email, name: displayName(claims.name) };
 }

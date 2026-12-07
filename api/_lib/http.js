@@ -67,7 +67,9 @@ export function createRateLimiter({ max, windowMs }) {
   return function limited(key, now = Date.now()) {
     const recent = (hits.get(key) || []).filter((t) => now - t < windowMs);
     recent.push(now);
-    hits.set(key, recent);
+    // Only the newest max + 1 are needed to know the answer. Keeping no more
+    // stops a flood from one address growing the list without limit.
+    hits.set(key, recent.length > max + 1 ? recent.slice(-(max + 1)) : recent);
 
     // Keep the map from growing without bound on a long-lived instance.
     if (hits.size > 5000) {

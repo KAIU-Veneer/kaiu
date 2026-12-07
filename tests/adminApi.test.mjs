@@ -269,12 +269,14 @@ test('the session cookie is HttpOnly, SameSite=Strict, 8 hours, Secure except on
   assert.ok(!localCookie.includes('Secure'));
 });
 
-test('displayName: the Google name, else the part of the email before @, never < or >', () => {
-  assert.equal(displayName('Siti Aminah', STAFF), 'Siti Aminah');
-  assert.equal(displayName('', 'siti.aminah@example.com'), 'siti.aminah');
-  assert.equal(displayName(undefined, 'siti@example.com'), 'siti');
-  assert.equal(displayName('<b>Siti</b>\nA', STAFF), 'b Siti /b A');
-  assert.equal(displayName('x'.repeat(300), STAFF).length, 100);
+test('displayName: the Google name or "Staff", nothing taken from an email address, never < or >', () => {
+  assert.equal(displayName('Siti Aminah'), 'Siti Aminah');
+  assert.equal(displayName(''), 'Staff');
+  assert.equal(displayName(undefined), 'Staff');
+  assert.equal(displayName('siti.aminah@example.com'), 'Staff');
+  assert.equal(displayName('Siti <siti@example.com>'), 'Staff');
+  assert.equal(displayName('<b>Siti</b>\nA'), 'b Siti /b A');
+  assert.equal(displayName('x'.repeat(300)).length, 100);
 });
 
 test('parseCookies reads a Cookie header', () => {
@@ -737,7 +739,7 @@ test('publish without a Google name uses the part of the email before @', async 
   const github = makeFetch();
   const res = await publishCall(env, cookie, { action: 'hide', product: { id: 'athens-fixture-oak' } }, github);
   assert.equal(res.statusCode, 200, res.body);
-  assert.equal(readStored(env, res.json.jobId, 'job').requestedByName, 'staff');
+  assert.equal(readStored(env, res.json.jobId, 'job').requestedByName, 'Staff');
 });
 
 test('publish refuses without a session, and from another site', async () => {

@@ -55,8 +55,14 @@ on:
         required: true
         type: string
 
+# Actions are pinned to a full commit SHA, so a moved or hijacked tag cannot
+# change what runs here. The comment names the release; to update, replace both
+# with a newer release's commit.
+#
 # Push to main, nothing else. The token can't touch issues, packages, other
-# workflows or settings.
+# workflows or settings. Checkout does not keep it in .git/config
+# (persist-credentials: false): only the "Commit and push" step is given it, so
+# nothing that installs, converts photos or builds can read or use it.
 permissions:
   contents: write
 
@@ -94,12 +100,13 @@ jobs:
           echo "WORK_DIR=$RUNNER_TEMP/kaiu-admin-job" >> "$GITHUB_ENV"
 
       - name: Check out ${{ env.TARGET_BRANCH }}
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TARGET_BRANCH }}
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -129,6 +136,8 @@ jobs:
         run: npm run build
 
       - name: Commit and push
+        env:
+          PUSH_TOKEN: ${{ github.token }}
         run: node scripts/admin-job.mjs commit
 
       - name: Start a Vercel deployment (only if VERCEL_DEPLOY_HOOK is set)

@@ -390,7 +390,7 @@ test('commit messages name the veneer, even for a delete', () => {
   assert.equal(commitMessage({ action: 'delete', requestedBy: 'x@y.z', requestedByName: 'Xena', product: { id: 'athens-a' } }, { productId: 'athens-a' }, [], before), 'Delete Athens A (by Xena)');
   // The email address never reaches the public commit message.
   assert.equal(commitMessage({ action: 'hide', requestedBy: 'x@y.z', product: { id: 'athens-a' } }, { productId: 'athens-a' }, before, before), 'Hide Athens A');
-  assert.equal(commitMessage({ action: 'hide', requestedBy: 'x@y.z', requestedByName: 'x@y.z', product: { id: 'athens-a' } }, { productId: 'athens-a' }, before, before), 'Hide Athens A (by x)');
+  assert.equal(commitMessage({ action: 'hide', requestedBy: 'x@y.z', requestedByName: 'x@y.z', product: { id: 'athens-a' } }, { productId: 'athens-a' }, before, before), 'Hide Athens A');
   assert.equal(commitMessage({ action: 'hide', product: { id: 'athens-a' } }, { productId: 'athens-a' }, before, before), 'Hide Athens A');
   assert.equal(commitMessage({ action: 'update', product: { id: 'athens-a', name: 'Athens B' } }, { productId: 'athens-a' }, [{ id: 'athens-a', name: 'Athens B' }], before), 'Update Athens B');
   assert.equal(oneLine('a\r\nb\tc', 120), 'a b c');

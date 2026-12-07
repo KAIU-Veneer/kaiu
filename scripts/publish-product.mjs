@@ -295,6 +295,18 @@ function safeJobFile(jobDir, name, field, label) {
 const mbText = (bytes) => `${(bytes / MB).toFixed(1)} MB`;
 
 /**
+ * True if the file starts like a PNG, JPEG or WebP. Checked before the image
+ * library sees it: that library can also read SVG, PDF, TIFF and more, and an
+ * upload must never reach those readers.
+ */
+function startsLikePhoto(buffer) {
+  const png = buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  const jpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const webp = buffer.toString('latin1', 0, 4) === 'RIFF' && buffer.toString('latin1', 8, 12) === 'WEBP';
+  return png || jpeg || webp;
+}
+
+/**
  * Reads one uploaded photograph and checks it, without decoding its pixels.
  * Returns { name, buffer, bytes, format, width, height } with the size as it
  * will appear once EXIF rotation is applied.
@@ -317,16 +329,18 @@ async function inspectFile(jobDir, name, kind, field, label) {
   }
 
   const buffer = fs.readFileSync(full);
+  const notPhoto = () => fail('this is not a photo. Use PNG, JPEG or WebP.', 'ini bukan foto. Gunakan PNG, JPEG atau WebP.');
+  // The format comes from the file's contents, never from its name.
+  if (!startsLikePhoto(buffer)) throw notPhoto();
   let meta;
   try {
     meta = await sharp(buffer, SHARP_INPUT).metadata();
-  } catch {
-    throw fail('this is not a photo. Use PNG, JPEG or WebP.', 'ini bukan foto. Gunakan PNG, JPEG atau WebP.');
+  } catch (error) {
+    // The library's own refusal of an image with too many pixels (a decompression bomb).
+    if (/pixel limit/i.test(String(error?.message))) throw fail('the image is too large to process.', 'gambar terlalu besar untuk diproses.');
+    throw notPhoto();
   }
-  // The format comes from the file's contents, never from its name.
-  if (!FORMATS.includes(meta.format)) {
-    throw fail(`${String(meta.format).toUpperCase()} files are not accepted. Use PNG, JPEG or WebP.`, `file ${String(meta.format).toUpperCase()} tidak diterima. Gunakan PNG, JPEG atau WebP.`);
-  }
+  if (!FORMATS.includes(meta.format)) throw notPhoto();
   if ((meta.pages || 1) > 1) throw fail('animated images are not accepted.', 'gambar animasi tidak diterima.');
   if (!meta.width || !meta.height || meta.width * meta.height > MAX_INPUT_PIXELS) {
     throw fail('the image is too large to process.', 'gambar terlalu besar untuk diproses.');
@@ -661,7 +675,9 @@ async function plan(job, jobDir, products, root) {
  *   quiet   print nothing
  */
 export async function publishProduct(jobDir, { root = REPO, dryRun = false, quiet = false } = {}) {
-  const log = quiet ? () => {} : (...a) => console.log(...a);
+  // One line per message: text from a job must never start a line of its own in the Actions
+  // log, where a line beginning "::" is read as a command.
+  const log = quiet ? () => {} : (text) => console.log(String(text).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' '));
   const result = { ok: false, dryRun, jobId: null, action: null, productId: null, productUrl: null, written: [], removed: [], sizes: null, errors: [] };
   let stage = 'check';
   let temp = null;

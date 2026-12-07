@@ -26,6 +26,8 @@
  *   TARGET_BRANCH          the branch to push to (main)
  *   BLOB_READ_WRITE_TOKEN  the Blob store (see scripts/lib/adminBlob.mjs)
  *   VERCEL_DEPLOY_HOOK     optional, for deploy-hook
+ *   PUSH_TOKEN             commit only: the token that may push. The checkout
+ *                          keeps none, so no other step can push
  *
  * What WORK_DIR holds while a job runs:
  *   job/            job.json and the photographs: the publish script's job
@@ -136,6 +138,22 @@ export const oneLine = (value, max = 120) =>
 /** git, without a shell. Returns stdout as text. */
 const git = (args, options = {}) => execFileSync('git', args, { cwd: options.cwd ?? REPO, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...options });
 
+/**
+ * The git settings that let one command sign in to GitHub with `token`. They go
+ * in that command's environment only: nothing is written to .git/config and the
+ * token is never an argument (arguments show up in process lists and error
+ * messages). The header is limited to https://github.com/, so a changed remote
+ * address would not receive it.
+ */
+export function pushAuthEnv(token) {
+  if (!token) return {};
+  return {
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
+    GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`,
+  };
+}
+
 /** finish and cleanup check the id again, since they run even after a failure. */
 export const validJobId = (id) => typeof id === 'string' && JOB_ID_PATTERN.test(id);
 
@@ -211,7 +229,7 @@ export async function fetchJob(s, store) {
   fs.mkdirSync(s.jobDir, { recursive: true });
   const refuse = (errors) => {
     writeJson(path.join(s.jobDir, 'result.json'), { ok: false, dryRun: false, jobId: s.jobId, action: null, productId: null, productUrl: null, written: [], removed: [], sizes: null, errors });
-    for (const e of errors) log(`  ${e.field}: ${e.en}`);
+    for (const e of errors) log(`  ${oneLine(e.field, 40)}: ${oneLine(e.en, 500)}`);
     return false;
   };
 
@@ -317,7 +335,7 @@ export function guard(s, root = REPO) {
   const bad = disallowedPaths(root, paths);
   if (bad.length) {
     console.error(`Refused: ${bad.length} changed path(s) outside the allowed folders:`);
-    for (const p of bad.slice(0, 20)) console.error(`  ${p}`);
+    for (const p of bad.slice(0, 20)) console.error(`  ${oneLine(p, 300)}`);
     return false;
   }
   writeJson(path.join(s.workDir, 'changes.json'), paths);
@@ -339,13 +357,15 @@ const ACTION_WORDS = { create: 'Add', update: 'Update', hide: 'Hide', unhide: 'U
  * The repository is public, so its commit messages are too: they carry the
  * person's display name only, never `requestedBy` (their email address, which
  * lives in the private Blob store). A job without a name gets no "(by ...)",
- * and a name that looks like an email address is cut at the "@".
+ * and neither does one whose name contains "@": the part before it is most of
+ * an email address.
  */
 export function commitMessage(job, result, productsAfter = [], productsBefore = []) {
   const id = result?.productId ?? job?.product?.id;
   const name = productsAfter.find((p) => p.id === id)?.name ?? productsBefore.find((p) => p.id === id)?.name ?? job?.product?.name ?? id ?? 'a veneer';
   const action = ACTION_WORDS[job?.action] ?? 'Change';
-  const by = oneLine(String(job?.requestedByName ?? '').split('@')[0], 100);
+  const who = String(job?.requestedByName ?? '');
+  const by = who.includes('@') ? '' : oneLine(who, 100);
   return `${action} ${oneLine(name, 100)}${by ? ` (by ${by})` : ''}`;
 }
 
@@ -364,9 +384,15 @@ const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
  * commits once and pushes to TARGET_BRANCH. If the push is refused because
  * the branch moved, it fetches, rebases and tries again, up to PUSH_RETRIES
  * times. Writes commit.json when the commit is on the branch.
+ *
+ * Only the push and fetch are given PUSH_TOKEN, and git hooks are switched off
+ * for the commands here, so nothing left behind by an earlier step runs while
+ * the token is within reach.
  */
-export function commit(s, root = REPO) {
+export function commit(s, root = REPO, env = process.env) {
   needWorkDir(s);
+  const noHooks = ['-c', 'core.hooksPath=/dev/null'];
+  const online = { cwd: root, env: { ...env, ...pushAuthEnv(env.PUSH_TOKEN) } };
   const approved = readJson(path.join(s.workDir, 'changes.json'));
   if (!Array.isArray(approved)) throw new Error('No approved change list: the path guard has not run.');
   if (!approved.length) {
@@ -394,23 +420,23 @@ export function commit(s, root = REPO) {
   const messageFile = path.join(s.workDir, 'commit-message.txt');
   fs.writeFileSync(messageFile, `${message}\n\nPublished from the admin page (job ${s.jobId}).\n`);
   const who = ['-c', `user.name=${COMMIT_AUTHOR.name}`, '-c', `user.email=${COMMIT_AUTHOR.email}`];
-  git([...who, 'commit', '--quiet', '--file', messageFile], { cwd: root });
+  git([...noHooks, ...who, 'commit', '--quiet', '--file', messageFile], { cwd: root });
   log(`Committed: ${message}`);
 
   const branch = s.targetBranch;
   if (!/^[A-Za-z0-9._/-]+$/.test(branch) || branch.includes('..')) throw new Error('TARGET_BRANCH is not a plain branch name.');
   for (let attempt = 0; ; attempt += 1) {
     try {
-      git(['push', '--quiet', 'origin', `HEAD:refs/heads/${branch}`], { cwd: root });
+      git([...noHooks, 'push', '--quiet', 'origin', `HEAD:refs/heads/${branch}`], online);
       break;
     } catch (error) {
       if (attempt >= PUSH_RETRIES) throw new Error(`The push to ${branch} was refused ${attempt + 1} times; giving up.`);
       log(`Push refused (${oneLine(error.stderr, 200)}); fetching ${branch} and rebasing, retry ${attempt + 1} of ${PUSH_RETRIES}.`);
-      git(['fetch', '--quiet', 'origin', `refs/heads/${branch}`], { cwd: root });
+      git([...noHooks, 'fetch', '--quiet', 'origin', `refs/heads/${branch}`], online);
       // --autostash: the build leaves files changed that are not committed
       // (public/sitemap.xml), and git refuses to rebase a dirty checkout.
       try {
-        git([...who, 'rebase', '--quiet', '--autostash', 'FETCH_HEAD'], { cwd: root });
+        git([...noHooks, ...who, 'rebase', '--quiet', '--autostash', 'FETCH_HEAD'], { cwd: root });
       } catch (rebaseError) {
         try {
           git(['rebase', '--abort'], { cwd: root });
