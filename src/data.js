@@ -2213,7 +2213,7 @@ export const PRODUCTS = [
     tones: ['warm'],
     species: 'White Oak (Quercus alba)',
     idSpecies: 'Oak Putih (Quercus alba)',
-    image: '/assets/image/CANNES CAMEL OAK.webp?v=2',
+    image: '/assets/image/CANNES CAMEL OAK.webp?v=3',
     hiResImage: '/assets/hires/CANNES CAMEL OAK.png',
     bestFor: 'Transitional millwork, custom built-ins, classic interior doors',
     idBestFor: 'pengerjaan kayu transisional, perabot tanam custom, pintu interior klasik',
