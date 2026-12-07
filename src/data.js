@@ -701,21 +701,22 @@ export const PRODUCTS = [
     idLongDesc: "Athens Smoke Walnut memadukan serat yang lurus dan rapat dengan nuansa abu-abu berasap. Tampilannya kalem dan linear, cocok untuk arsitektur modern dengan garis yang bersih."
   },
   {
-    id: 'athens-smoked-chesnut-oak',
-    name: 'Athens Smoked Chesnut Oak',
+    id: 'athens-smoked-chestnut-oak',
+    name: 'Athens Smoked Chestnut Oak',
     collection: 'athens',
     collectionLabel: 'Athens',
     tones: ['warm', 'dark'],
     dimension: '2500 x 640 x 0.4mm',
     species: 'Oak (Quercus)',
     idSpecies: 'Oak (Quercus)',
-    image: '/assets/image/ATHENS SMOKED CHESNUT OAK.webp',
+    hiResImage: '/assets/hires/ATHENS SMOKED CHESTNUT OAK.webp',
+    image: '/assets/image/ATHENS SMOKED CHESTNUT OAK.webp',
     bestFor: 'Luxury dashboards, feature accents, custom statement pieces',
     idBestFor: 'dasbor mewah, aksen, karya statement custom',
     finish: 'Matte lacquer',
     idFinish: 'Pelapis Matte',
-    longDesc: "Athens Smoked Chesnut Oak is a burl with a swirling, organic figure in deep, smoky chestnut tones. It is a highly decorative veneer, best used where a bespoke interior needs one dramatic, textured feature.",
-    idLongDesc: "Athens Smoked Chesnut Oak adalah burl dengan figur organik yang berpusar dalam nuansa chestnut berasap yang dalam. Veneer yang sangat dekoratif ini paling baik dipakai ketika interior custom membutuhkan satu elemen bertekstur yang dramatis."
+    longDesc: "Athens Smoked Chestnut Oak is a burl with a swirling, organic figure in deep, smoky chestnut tones. It is a highly decorative veneer, best used where a bespoke interior needs one dramatic, textured feature.",
+    idLongDesc: "Athens Smoked Chestnut Oak adalah burl dengan figur organik yang berpusar dalam nuansa chestnut berasap yang dalam. Veneer yang sangat dekoratif ini paling baik dipakai ketika interior custom membutuhkan satu elemen bertekstur yang dramatis."
   },
   {
     id: 'athens-sterling-mist',
