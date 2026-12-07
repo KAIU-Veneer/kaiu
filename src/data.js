@@ -2383,7 +2383,7 @@ export const PRODUCTS = [
     species: 'Teak (Tectona grandis)',
     idSpecies: 'Jati (Tectona grandis)',
     hiResImage: '/assets/hires/CANNES NATURAL TEAK.png',
-    image: '/assets/image/CANNES NATURAL TEAK.webp?v=2',
+    image: '/assets/image/CANNES NATURAL TEAK.webp?v=3',
     bestFor: 'Marine-inspired luxury, executive offices, mid-century furniture',
     idBestFor: 'kemewahan bernuansa laut, kantor eksekutif, furnitur mid-century',
     finish: 'Hand-rubbed oil',
