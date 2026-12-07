@@ -30,6 +30,34 @@ export const setMeta = (html, attr, key, value) => {
 const OG_LOCALE = { en: 'en_US', id: 'id_ID' };
 
 /**
+ * The admin page's own HTML (dist/studio/index.html), built from the same
+ * shell. It keeps only what the app needs to start, so it carries no Analytics
+ * tag (what staff do is not counted), no search description and no social card.
+ * The marker is how src/main.jsx knows to load the admin instead of the website.
+ */
+export function adminShell(shell) {
+  const keep = shell.match(/<link rel="(?:icon|apple-touch-icon|stylesheet|modulepreload)"[^>]*>|<script type="module"[^>]*><\/script>/g) ?? [];
+  if (!keep.some((tag) => tag.startsWith('<script'))) throw new Error('No app script found in the built index.html.');
+  return [
+    '<!DOCTYPE html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="UTF-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+    '<meta name="robots" content="noindex, nofollow">',
+    '<meta name="kaiu-page" content="admin">',
+    '<title>KAIU Studio</title>',
+    ...keep,
+    '</head>',
+    '<body>',
+    '<div id="root"></div>',
+    '</body>',
+    '</html>',
+    '',
+  ].join('\n');
+}
+
+/**
  * One page's HTML, built from `shell` (the contents of dist/index.html).
  * `page` is { title, description, image?, ogType?, schema?, breadcrumbs?, noscript? }.
  */

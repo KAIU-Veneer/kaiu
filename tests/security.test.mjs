@@ -21,6 +21,7 @@ import { ADMIN_PATH } from '../src/adminPath.js';
 import { createRateLimiter } from '../api/_lib/http.js';
 import { commitMessage, pushAuthEnv } from '../scripts/admin-job.mjs';
 import { publishProduct } from '../scripts/publish-product.mjs';
+import { adminShell, render } from '../scripts/lib/prerenderHtml.mjs';
 import { redact } from '../scripts/lib/redact.mjs';
 import { handle } from '../api/admin.js';
 import { signSession } from '../api/_lib/session.js';
@@ -106,36 +107,48 @@ test('/api/admin is never indexed or cached', () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Analytics (index.html + public/gtag-init.js)                        */
+/* Analytics and the admin page's own HTML                             */
 /* ------------------------------------------------------------------ */
 
-/** What gtag-init.js does on a page at `pathname`. As in a browser, `window` is the global object itself. */
-function runGtagInit(pathname) {
-  const page = { location: { pathname } };
-  page.window = page;
-  vm.runInNewContext(read('public/gtag-init.js'), page);
-  return page;
-}
+/** What index.html looks like once Vite has built it: its own tags, with the app's files added. */
+const builtShell = () =>
+  read('index.html')
+    .replace('<link rel="stylesheet" href="/src/index.css">', '<script type="module" crossorigin src="/assets/index-abc.js"></script>\n<link rel="stylesheet" crossorigin href="/assets/index-abc.css">')
+    .replace('<script type="module" src="/src/main.jsx"></script>\n', '');
 
 test('public pages still set up Google Analytics as before', () => {
-  for (const pathname of ['/', '/products', '/products/athens-almond-oak', '/id/studio', '/studios', '/Studio', '/id']) {
-    const page = runGtagInit(pathname);
-    const calls = page.dataLayer.map((args) => [...args]);
-    assert.equal(calls.length, 2, pathname);
-    assert.equal(calls[0][0], 'js', pathname);
-    assert.equal(typeof calls[0][1].getTime, 'function', pathname);
-    assert.deepEqual(calls[1], ['config', 'G-21Y826VE3D'], pathname);
-    assert.equal(page['ga-disable-G-21Y826VE3D'], undefined, pathname);
-    assert.equal(typeof page.gtag, 'function', pathname);
-  }
+  const page = { location: { pathname: '/' } };
+  page.window = page; // as in a browser, window is the global object itself
+  vm.runInNewContext(read('public/gtag-init.js'), page);
+  const calls = page.dataLayer.map((args) => [...args]);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0][0], 'js');
+  assert.deepEqual(calls[1], ['config', 'G-21Y826VE3D']);
+  const html = render(builtShell(), '/about', { title: 'About', description: 'About KAIU' });
+  assert.match(html, /googletagmanager\.com\/gtag\/js\?id=G-21Y826VE3D/);
+  assert.match(html, /<script src="\/gtag-init\.js"><\/script>/);
+  assert.equal(html.includes('kaiu-page'), false);
 });
 
-test('Google Analytics is switched off on the admin page', () => {
-  for (const pathname of [ADMIN_PATH, `${ADMIN_PATH}/`, `${ADMIN_PATH}/anything`]) {
-    const page = runGtagInit(pathname);
-    assert.deepEqual([...page.dataLayer], [], pathname);
-    assert.equal(page['ga-disable-G-21Y826VE3D'], true, pathname);
-  }
+test('the admin page has its own HTML with no Analytics and nothing for search engines', () => {
+  const html = adminShell(builtShell());
+  assert.equal(/gtag|googletagmanager|google-analytics|G-21Y826VE3D/i.test(html), false);
+  assert.equal(/canonical|og:|twitter:|ld\+json|<noscript/i.test(html), false);
+  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+  assert.match(html, /<script type="module" crossorigin src="\/assets\/index-abc\.js"><\/script>/);
+  assert.match(html, /<link rel="stylesheet" crossorigin href="\/assets\/index-abc\.css">/);
+  assert.equal(html.split('<script').length - 1, 1);
+  assert.throws(() => adminShell('<html></html>'), /No app script/);
+});
+
+test('the public script starts the admin by the marker, not by naming its address', () => {
+  const main = read('src/main.jsx');
+  assert.match(main, /meta\[name="kaiu-page"\]\[content="admin"\]/);
+  assert.match(adminShell(builtShell()), /<meta name="kaiu-page" content="admin">/);
+  // The address check is for the dev server only; the build removes it.
+  assert.match(main, /import\.meta\.env\.DEV && isAdminPath\(/);
+  assert.equal(main.split('isAdminPath(').length - 1, 1);
+  for (const file of ['index.html', 'public/gtag-init.js']) assert.equal(read(file).includes(ADMIN_PATH), false, file);
 });
 
 test('the page shell loads Analytics only through those two script tags', () => {

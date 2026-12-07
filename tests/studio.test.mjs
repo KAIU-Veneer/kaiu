@@ -764,11 +764,12 @@ test('the admin is never in the sitemap, robots.txt or the prerendered pages', (
   for (const p of sitemapPaths(ALL_PRODUCTS, [])) assert.equal(p.includes('studio'), false, p);
   assert.equal(/studio/i.test(read('public/sitemap.xml')), false);
   assert.equal(/studio/i.test(read('public/robots.txt')), false);
-  // The prerender writes one page per sitemap path and nothing else.
+  // The prerender writes one page per sitemap path, plus the admin's own bare shell.
   const prerender = read('scripts/build-prerender.mjs');
   assert.match(prerender, /sitemapPaths\(/);
   // ("Studio:" in the prerender is the workshop's street address, not the admin page.)
-  assert.equal(/\/studio|ADMIN_PATH|adminPath/.test(prerender), false);
+  assert.equal(/\/studio/.test(prerender), false);
+  assert.equal(prerender.split('adminShell(shell)').length - 1, 1);
   assert.equal(/\/studio|ADMIN_PATH|adminPath/.test(read('scripts/build-sitemap.mjs')), false);
 });
 

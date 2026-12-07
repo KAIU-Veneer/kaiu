@@ -22,7 +22,15 @@ function LanguageRouter({ children }) {
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 
-if (isAdminPath(window.location.pathname)) {
+// The build gives the admin page its own HTML file with this marker (see
+// adminShell in scripts/lib/prerenderHtml.mjs), so this script, which every
+// visitor downloads, does not have to name the admin's address. The dev server
+// has no such file; there the address is checked, and the build drops that part.
+const isAdminPage =
+  document.querySelector('meta[name="kaiu-page"][content="admin"]') !== null ||
+  (import.meta.env.DEV && isAdminPath(window.location.pathname));
+
+if (isAdminPage) {
   // The admin page (/studio, see src/studio/). It is its own page rather than a
   // route inside <App>: it has no header, footer or WhatsApp button, its own
   // language (which must not be moved to /id by the public site's language

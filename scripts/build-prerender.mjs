@@ -37,7 +37,8 @@ import {
   shortProductName,
   sitemapPaths,
 } from '../src/siteMeta.js';
-import { esc, render as renderPage } from './lib/prerenderHtml.mjs';
+import { ADMIN_PATH } from '../src/adminPath.js';
+import { adminShell, esc, render as renderPage } from './lib/prerenderHtml.mjs';
 
 const DIST = 'dist';
 const shell = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -329,6 +330,13 @@ for (const lang of ['en', 'id']) {
     .replace('</title>', '</title>\n<meta name="robots" content="noindex">');
   fs.writeFileSync(path.join(DIST, '404.html'), html);
 }
+
+// ---- the admin page ----
+// A file of its own, so its address answers normally (not with the 404 page)
+// and the script every visitor downloads does not have to name it. It is not in
+// the sitemap and nothing links to it.
+fs.mkdirSync(path.join(DIST, ADMIN_PATH), { recursive: true });
+fs.writeFileSync(path.join(DIST, ADMIN_PATH, 'index.html'), adminShell(shell));
 
 console.log(
   `\nprerender: ${written} pages in two languages, each with its own title, description, canonical, social card and structured data\n`
