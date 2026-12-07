@@ -2533,17 +2533,17 @@ export const PRODUCTS = [
     name: 'Cannes Warm Walnut',
     collection: 'cannes',
     collectionLabel: 'Cannes',
-    tones: ['warm'],
+    tones: ['light', 'warm'],
     species: 'American Black Walnut (Juglans nigra)',
     idSpecies: 'Walnut Hitam Amerika (Juglans nigra)',
-    image: '/assets/image/CANNES WARM WALNUT.webp?v=2',
+    image: '/assets/image/CANNES WARM WALNUT.webp?v=3',
     hiResImage: '/assets/hires/CANNES WARM WALNUT.png',
     bestFor: 'Executive environments, luxury residential millwork, bespoke furniture',
     idBestFor: 'ruang eksekutif, pengerjaan kayu residensial mewah, furnitur custom',
     finish: 'Matte oil',
     idFinish: 'Minyak Matte',
-    longDesc: "Cannes Warm Walnut pairs the straight, disciplined lines of walnut with a muted grey-brown finish. The warm neutral softens the strict grain, an inviting surface for luxury interiors.",
-    idLongDesc: "Cannes Warm Walnut memadukan garis lurus yang disiplin khas walnut dengan finishing abu-abu kecokelatan yang redup. Netral hangat ini melembutkan seratnya yang tegas, permukaan yang ramah untuk interior mewah."
+    longDesc: "Cannes Warm Walnut pairs the straight, disciplined lines of walnut with a warm honey-tan finish. The soft golden tone eases the strict grain, an inviting surface for luxury interiors.",
+    idLongDesc: "Cannes Warm Walnut memadukan garis lurus yang disiplin khas walnut dengan finishing cokelat madu yang hangat. Nuansa keemasan yang lembut melunakkan seratnya yang tegas, permukaan yang ramah untuk interior mewah."
   },
   {
     id: 'cannes-washed-oak',
@@ -2567,17 +2567,17 @@ export const PRODUCTS = [
     name: 'Cannes Wheat Walnut',
     collection: 'cannes',
     collectionLabel: 'Cannes',
-    tones: ['warm'],
+    tones: ['light', 'warm'],
     species: 'American Black Walnut (Juglans nigra)',
     idSpecies: 'Walnut Hitam Amerika (Juglans nigra)',
-    image: '/assets/image/CANNES WHEAT WALNUT.webp?v=2',
+    image: '/assets/image/CANNES WHEAT WALNUT.webp?v=3',
     hiResImage: '/assets/hires/CANNES WHEAT WALNUT.png',
     bestFor: 'Modern corporate interiors, transitional cabinetry, neutral architectural accents',
     idBestFor: 'interior korporat modern, kabinet transisional, aksen arsitektural netral',
     finish: 'Satin urethane',
     idFinish: 'Uretan Satin',
-    longDesc: "Cannes Wheat Walnut has the strict, straight lines of walnut in a soft, muted wheat brown. The even finish quietens the wood's natural contrast for a calm, refined backdrop.",
-    idLongDesc: "Cannes Wheat Walnut memiliki garis lurus yang tegas khas walnut, dalam warna cokelat gandum yang lembut dan redup. Finishingnya yang rata meredam kontras alami kayu, menghasilkan latar yang tenang dan halus."
+    longDesc: "Cannes Wheat Walnut has the strict, straight lines of walnut in a warm, golden wheat tan. Fine dark grain lines run through the even tone, giving a crisp, refined backdrop.",
+    idLongDesc: "Cannes Wheat Walnut memiliki garis lurus yang tegas khas walnut dalam warna cokelat gandum keemasan yang hangat. Garis serat gelap yang halus mengalir di atas warna yang rata, menghasilkan latar yang tegas dan halus."
   },
   {
     id: 'oslo-alabaster-oak',
