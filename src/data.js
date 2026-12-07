@@ -1560,7 +1560,7 @@ export const PRODUCTS = [
     dimension: '2500 x 640 x 0.4mm',
     species: 'White Oak (Quercus alba)',
     idSpecies: 'Oak Putih (Quercus alba)',
-    image: '/assets/image/BERLIN SLATE OAK.webp',
+    image: '/assets/image/BERLIN SLATE OAK.webp?v=2',
     hiResImage: '/assets/hires/BERLIN SLATE OAK.png',
     bestFor: 'Corporate environments, dark architectural panels, luxury cabinetry',
     idBestFor: 'ruang korporat, panel arsitektural gelap, kabinet mewah',
