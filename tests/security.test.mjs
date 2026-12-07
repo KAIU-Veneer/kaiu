@@ -21,6 +21,9 @@ import { ADMIN_PATH } from '../src/adminPath.js';
 import { createRateLimiter } from '../api/_lib/http.js';
 import { commitMessage, pushAuthEnv } from '../scripts/admin-job.mjs';
 import { publishProduct } from '../scripts/publish-product.mjs';
+import { redact } from '../scripts/lib/redact.mjs';
+import { handle } from '../api/admin.js';
+import { signSession } from '../api/_lib/session.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -240,4 +243,57 @@ test('the throttle stays exact and keeps a bounded memory under a flood', () => 
   for (let t = 4; t < 5000; t += 1) assert.equal(limited('a', t), true); // still flooding: still refused
   assert.equal(limited('b', 10), false); // another address is unaffected
   assert.equal(limited('a', 7000), false); // quiet for a whole window: let in again
+});
+
+/* ------------------------------------------------------------------ */
+/* logs                                                                */
+/* ------------------------------------------------------------------ */
+
+test('a log line never carries a secret or an email address', () => {
+  const env = { BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_store_FIRSTHALF\nSECONDHALF', SESSION_SECRET: 'session-secret-value-0123456789', GOOGLE_CLIENT_SECRET: 'GOCSPX-abcdefgh' };
+  const messages = [
+    `Headers.append: "Bearer ${env.BLOB_READ_WRITE_TOKEN}" is an invalid header value.`,
+    `bad value ${env.SESSION_SECRET} and ${env.GOOGLE_CLIENT_SECRET}`,
+    'the part SECONDHALF alone',
+    'nobody is called siti.aminah@example.com here',
+  ];
+  for (const message of messages) {
+    const out = redact(message, env);
+    assert.equal(/FIRSTHALF|SECONDHALF|session-secret-value|GOCSPX|siti\.aminah/.test(out), false, out);
+  }
+  assert.equal(redact('GitHub answered 404 reading src/products.json', env), 'GitHub answered 404 reading src/products.json');
+});
+
+test('a Blob token with a line break in it fails the request without being logged', async (t) => {
+  const lines = [];
+  t.mock.method(console, 'error', (...args) => lines.push(args.join(' ')));
+  const env = {
+    PUBLIC_SITE_URL: 'https://www.example.test',
+    SESSION_SECRET: 'a-test-secret-that-is-at-least-32-characters-long',
+    ADMIN_EMAILS: 'staff@example.com',
+    BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_probestore_FIRSTHALF\nSECONDHALF', // fake; the request cannot be built
+  };
+  const cookie = `kaiu_session=${await signSession(env, { email: 'staff@example.com', name: 'Siti' })}`;
+  const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(body) { this.body = body; } };
+  await handle({ method: 'GET', url: '/api/admin?op=status&jobId=0f8fad5b-d9cb-469f-a165-70867728950e', headers: { cookie } }, res, { env });
+  assert.equal(res.statusCode, 500);
+  assert.equal(res.body, '{"ok":false,"error":"server_error"}');
+  assert.equal(lines.length, 1);
+  assert.equal(/FIRSTHALF|SECONDHALF/.test(lines[0]), false, lines[0]);
+  assert.match(lines[0], /invalid header value|Bearer \[hidden\]/);
+});
+
+test('a token request with no payload is a plain 400, not a server error', async () => {
+  const env = { PUBLIC_SITE_URL: 'https://www.example.test', SESSION_SECRET: 'a-test-secret-that-is-at-least-32-characters-long', ADMIN_EMAILS: 'staff@example.com' };
+  const cookie = `kaiu_session=${await signSession(env, { email: 'staff@example.com', name: 'Siti' })}`;
+  const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(body) { this.body = body; } };
+  const req = {
+    method: 'POST',
+    url: '/api/admin?op=upload',
+    headers: { cookie, origin: env.PUBLIC_SITE_URL },
+    body: { type: 'blob.generate-client-token' },
+  };
+  await handle(req, res, { env });
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body, '{"ok":false,"error":"invalid_payload"}');
 });

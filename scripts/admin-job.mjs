@@ -45,6 +45,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { LIMITS, MAX_RENDERS, allowedPath } from './publish-product.mjs';
 import { JOBS_PREFIX, JOB_ID_PATTERN, TooLargeError, UPLOADS_PREFIX, jobPaths, openStore } from './lib/adminBlob.mjs';
+import { redact } from './lib/redact.mjs';
 
 /** The repository this script belongs to: where the guard and commit work. */
 const REPO = fileURLToPath(new URL('..', import.meta.url));
@@ -602,8 +603,8 @@ if (invokedDirectly()) {
     const ok = await main(process.argv.slice(2));
     process.exit(ok ? 0 : 1);
   } catch (error) {
-    // Messages here never include a token: @vercel/blob errors don't carry it.
-    console.error(`Failed: ${oneLine(error?.message || error, 500)}`);
+    // A malformed token can be quoted in an error, so it is taken out before logging.
+    console.error(`Failed: ${oneLine(redact(error?.message || error), 500)}`);
     process.exit(1);
   }
 }

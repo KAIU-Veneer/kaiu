@@ -50,6 +50,7 @@ import {
 } from './_lib/session.js';
 import { openAdminStore } from './_lib/store.js';
 import { jobPaths } from '../scripts/lib/adminBlob.mjs';
+import { redact } from '../scripts/lib/redact.mjs';
 
 /**
  * Per-address throttles. Best effort only: each serverless instance counts on
@@ -131,7 +132,7 @@ async function callback({ req, res, env, url, now, fetchImpl, keys }) {
     identity = await verifyIdToken(idToken, { clientId: required(env, 'GOOGLE_CLIENT_ID'), nonce: claims.nonce, keys, now });
   } catch (error) {
     if (error instanceof ConfigError) throw error;
-    console.error('[admin] sign-in refused:', error?.code || error?.name || 'Error', String(error?.message || '').slice(0, 120));
+    console.error('[admin] sign-in refused:', error?.code || error?.name || 'Error', redact(error?.message, env).slice(0, 120));
     return back('login_failed');
   }
 
@@ -203,7 +204,7 @@ async function upload({ req, res, env, now }) {
     return fail(res, 400, 'invalid_payload');
   }
   // Only token requests. The "upload completed" callback is not used (no callbackUrl is set).
-  if (body?.type !== 'blob.generate-client-token') return fail(res, 400, 'invalid_payload');
+  if (body?.type !== 'blob.generate-client-token' || typeof body.payload?.pathname !== 'string') return fail(res, 400, 'invalid_payload');
 
   const token = required(env, 'BLOB_READ_WRITE_TOKEN');
   const store = await openAdminStore(env);
@@ -272,7 +273,7 @@ async function publish({ req, res, env, user, now, fetchImpl }) {
   } catch (error) {
     // Nothing was started: take the job back so the same id (and its uploads) can be sent again.
     await store.remove([paths.job, paths.status]).catch(() => {});
-    console.error('[admin] could not start the workflow:', String(error?.message || '').slice(0, 120));
+    console.error('[admin] could not start the workflow:', redact(error?.message, env).slice(0, 120));
     return fail(res, 502, 'github_unavailable');
   }
   sendJson(res, 200, { ok: true, jobId });
@@ -338,9 +339,9 @@ export async function handle(req, res, ctx = {}) {
 
     await op.run({ req, res, env, url, user, now: ctx.now, fetchImpl: ctx.fetchImpl ?? fetch, keys: ctx.keys });
   } catch (error) {
-    // The detail goes to the server log only (never a secret: errors here carry names, not values).
+    // The detail goes to the server log only, with anything secret taken out first.
     if (error instanceof ConfigError) console.error('[admin] configuration problem:', error.message);
-    else console.error('[admin] error in op', url.searchParams.get('op'), '-', error?.name || 'Error', String(error?.message || '').slice(0, 200));
+    else console.error('[admin] error in op', url.searchParams.get('op'), '-', error?.name || 'Error', redact(error?.message, env).slice(0, 200));
     if (res.headersSent) return res.end();
     if (op?.page) return redirect(res, `${ADMIN_PATH}?error=server_error`);
     return fail(res, 500, 'server_error');
