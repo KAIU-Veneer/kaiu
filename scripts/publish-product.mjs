@@ -61,7 +61,7 @@ import { COLLECTIONS, PRODUCT_FIELDS, nameToFileBase, orderFields, validateProdu
 import { PROJECTS } from '../src/data.js';
 import { HIRES_DIR, HIRES_WEB_DIR } from '../src/hiRes.js';
 import { ROOM_VIEWS_DIR, sheetName } from '../src/roomViewPaths.js';
-import { LIMITS, MAX_RENDERS } from '../src/uploadLimits.js';
+import { LIMITS, MAX_INPUT_PIXELS, MAX_RENDERS, ROOM_ASPECT_TOLERANCE, ROOM_VIEW_SIZE } from '../src/uploadLimits.js';
 import { SWATCH_COPY_WIDTHS, roomView, sizedCopy, webSheet } from './lib/images.mjs';
 import { ADMIN_MARKER, MANIFEST, buildManifest, manifestText, viewCount, writeManifest } from './lib/roomViews.mjs';
 
@@ -92,14 +92,9 @@ export const ALLOWED_DIRS = [
 export { LIMITS, MAX_RENDERS };
 const MB = 1024 * 1024;
 
-/**
- * The most pixels any upload may have, checked before it is decoded and
- * enforced by sharp's limitInputPixels while decoding, so a small file that
- * claims an enormous size (a "decompression bomb") is refused instead of
- * filling the memory. 80 MP is ten times today's largest sheet (5.1 MP) and
- * above any phone camera.
- */
-export const MAX_INPUT_PIXELS = 80_000_000;
+// The pixel cap and the room-view shape live in src/uploadLimits.js too, so the admin page
+// checks the same numbers before it uploads.
+export { MAX_INPUT_PIXELS, ROOM_VIEW_SIZE };
 const SHARP_INPUT = { limitInputPixels: MAX_INPUT_PIXELS };
 
 /**
@@ -115,9 +110,6 @@ export const SWATCH_QUALITY = 85;
 /** A hi-res sheet that arrives as a JPEG stays a JPEG, at this quality. */
 export const HIRES_JPEG_QUALITY = 92;
 
-/** Room views are stored at the size of every existing one. */
-export const ROOM_VIEW_SIZE = [1080, 1350];
-const ROOM_ASPECT_TOLERANCE = 0.02;
 
 const MAX_JOB_BYTES = 1 * MB;
 const JOB_ID_PATTERN = /^[A-Za-z0-9_-]{1,100}$/;

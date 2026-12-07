@@ -40,3 +40,17 @@ export const LIMITS = {
   render: { maxBytes: 40 * MB, minWidth: 1000, minHeight: 1250 },
 };
 
+/**
+ * The most pixels any upload may have (width x height). The publish script
+ * enforces it while decoding, so a small file that claims an enormous size (a
+ * "decompression bomb") is refused instead of filling the memory; the admin
+ * page checks it first so the person hears about it before uploading. 80 MP is
+ * ten times today's largest sheet (5.1 MP) and above any phone camera.
+ */
+export const MAX_INPUT_PIXELS = 80_000_000;
+
+/** Room views are stored at the size of every existing one: 1080 x 1350 (4:5). */
+export const ROOM_VIEW_SIZE = [1080, 1350];
+
+/** How far from 4:5 a room view may be (2%), because the viewer shows them all in one frame. */
+export const ROOM_ASPECT_TOLERANCE = 0.02;
