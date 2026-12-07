@@ -984,7 +984,7 @@ export const PRODUCTS = [
     tones: ['warm', 'dark'],
     species: 'Engineered Wood',
     idSpecies: 'Kayu Rekayasa',
-    image: '/assets/image/BERLIN BROWN STEEL WOOD.webp',
+    image: '/assets/image/BERLIN BROWN STEEL WOOD.webp?v=2',
     hiResImage: '/assets/hires/BERLIN BROWN STEEL WOOD.png',
     bestFor: 'High-traffic commercial areas, modern casework, seamless paneling',
     idBestFor: 'area komersial berlalu lintas tinggi, kabinet modern, panel tanpa sambungan',
