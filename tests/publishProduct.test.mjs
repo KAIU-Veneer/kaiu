@@ -251,6 +251,14 @@ async function assertRefused(files, contents, field, extra = {}) {
   return result;
 }
 
+test('requestedByName is accepted, and refused when it holds < or >', async () => {
+  const ok = await run(makeRoot(), { action: 'hide', requestedByName: 'Siti Aminah', product: { id: 'athens-fixture-oak-none' } }, {});
+  assert.ok(!ok.errors.some((e) => e.field === 'requestedByName'));
+  const bad = await run(makeRoot(), { action: 'hide', requestedByName: '<b>Siti</b>', product: { id: 'x' } }, {});
+  assert.equal(bad.ok, false);
+  assert.equal(bad.errors[0].field, 'requestedByName');
+});
+
 test('an SVG renamed to .png is refused', async () => {
   const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500"><rect width="1200" height="1500"/></svg>');
   const result = await assertRefused({ swatch: 'swatch.png' }, { 'swatch.png': svg }, 'swatch');

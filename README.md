@@ -203,7 +203,9 @@ and starts `.github/workflows/publish-product.yml` with the job's id. The
 workflow downloads the job, runs `scripts/publish-product.mjs`, checks that
 only `src/products.json`, `src/roomViews.json` and the four photograph folders
 changed, runs `npm run build` as a test, then makes one commit on `main` as
-"KAIU Admin". Vercel deploys it. If any step fails, nothing is committed. It
+"KAIU Admin", titled with the action, the veneer and the person's name (for example
+`Add Athens Oak (by Siti)`; never their email address, because the repository is
+public). Vercel deploys it. If any step fails, nothing is committed. It
 reports back in `admin-jobs/<id>/status.json` (the format is at the top of the
 workflow) and deletes the uploads. Runs wait their turn, one at a time. Each
 step is a command in `scripts/admin-job.mjs`.
@@ -234,6 +236,42 @@ To see what a run did, open the repository's **Actions** tab, then **Publish
 product**. The log shows the action and the veneer's name, never the job's
 details or any secret. To run a job by hand, use **Run workflow** with its id;
 the job and its photos must still be in Blob.
+
+### The admin API (sign-in, uploads, publishing)
+
+`/api/admin?op=<name>` (`api/admin.js`, helpers in `api/_lib/`) is the server side of the admin page. Staff sign in with Google; only the addresses in `ADMIN_EMAILS` get in. Nothing is committed from here: **Publish** writes a job to Vercel Blob and starts the GitHub Action above through a GitHub App.
+
+| `op` | Method | Needs sign-in | What it does |
+|---|---|---|---|
+| `login` | GET | no | sends the browser to Google |
+| `callback` | GET | no | Google's return: checks it, starts the session, redirects to `/studio` (or `/studio?error=not_allowed` / `login_failed` / `server_error`) |
+| `me` | GET | yes | `{ ok, email, name }` |
+| `logout` | POST | yes | ends the session |
+| `products` | GET | yes | `{ ok, products, photos }`: every veneer, hidden ones included, read from `src/products.json` on the branch through GitHub (so it is fresh before a deploy finishes); `photos[id]` = `{ hiRes, roomViews }` |
+| `upload` | POST | yes | Blob client-upload token, see below |
+| `publish` | POST | yes | `{ jobId?, action, product, files? }` becomes `admin-jobs/<jobId>/job.json`, `status.json` = `queued`, then the workflow starts; answers `{ ok, jobId }` |
+| `status` | GET | yes | `{ ok, status }`: that job's `status.json` (`&jobId=<id>`) |
+
+Errors are `{ ok: false, error: '<code>' }` (`not_signed_in` 401, `forbidden` 403, `rate_limited` 429, `validation_failed` 422 with `errors` per field in English and Indonesian, `server_error` 500 and so on). Nothing is cached, and no reply contains a stack trace or a setting.
+
+**Sessions.** A signed cookie (`kaiu_session`, HS256 with `SESSION_SECRET`): HttpOnly, Secure (not on localhost), `SameSite=Strict`, 8 hours, never renewed. Every request re-checks the address against the current `ADMIN_EMAILS`, so removing someone locks them out at once. A Strict cookie is not sent on the navigation Google's redirect starts, so `/studio` itself loads without it; the page's first API call (`op=me`) carries it. Never make the `/studio` page depend on the cookie. Sign-in itself uses a 10-minute cookie (`kaiu_oauth`, `SameSite=Lax`) holding `state`, `nonce` and a PKCE verifier; the ID token is verified against Google's keys (issuer, audience, expiry, nonce, verified email).
+
+**Uploads.** The browser sends the photo straight to Blob with `upload()` from `@vercel/blob/client` (`handleUploadUrl: '/api/admin?op=upload'`, `access: 'private'`). The server only accepts these paths, under a job folder `admin-uploads/<jobId>/` where `<jobId>` is a UUID the browser makes with `crypto.randomUUID()`: `swatch.<ext>`, `hires.<ext>`, `render-1.<ext>` to `render-12.<ext>`, with `<ext>` = `png`, `jpg`, `jpeg` or `webp`. Names are fixed so the browser cannot choose its own; they are what `files` in the publish request must say. Size caps (20, 30 and 40 MB) come from `src/uploadLimits.js`, the same limits the publish script uses. A job id is used once: after Publish the job's files cannot be replaced.
+
+**Commit messages are public** (the repository is public), so `job.json` carries `requestedByName` (the Google display name, or the part of the email before `@`) for the message, and the email only in `requestedBy`, which stays in the private Blob store.
+
+Settings (all in `.env.example`; set them in Vercel for Production, and in `.env.local` to try it locally): `PUBLIC_SITE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`, `SESSION_SECRET`, `BLOB_READ_WRITE_TOKEN`, `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_REPO`; optional `GITHUB_BRANCH`, `BLOB_ACCESS`, `ALLOWED_ORIGINS`. A missing one makes the request fail with `server_error`, and the function log says which.
+
+**One-time setup**
+
+1. **Blob store.** Vercel > the project > Storage > Create > Blob, access **Private**, connect it to the project. That creates `BLOB_READ_WRITE_TOKEN`; copy the same value to the GitHub secret of the same name (see the GitHub Action section).
+2. **Google sign-in.** In [Google Cloud Console](https://console.cloud.google.com/) pick or create a project > APIs & Services > OAuth consent screen: User type External (Internal if the company uses Google Workspace), app name `KAIU Admin`, a support email. Publish the app ("In production"): it only asks for `openid`, `email` and `profile`, which need no Google review. (While it stays in "Testing", every staff address must be added as a test user.) Then Credentials > Create credentials > OAuth client ID > Web application. Leave "Authorized JavaScript origins" empty. Under **Authorized redirect URIs** add exactly `https://www.kaiuveneer.co.id/api/admin?op=callback` and, for local testing, `http://localhost:5173/api/admin?op=callback`. The apex `kaiuveneer.co.id` redirects to `www`, so staff must open `/studio` on `www`. Copy the client id and secret.
+3. **GitHub App.** On GitHub, the `KAIU-Veneer` organisation > Settings > Developer settings > GitHub Apps > New GitHub App: name `KAIU Admin`, homepage the site, **untick Webhook > Active**, repository permissions **Contents: Read-only** and **Actions: Read and write** (nothing else; Metadata read is added automatically), "Only on this account". Create it, note the **App ID**, then "Generate a private key" (a `.pem` downloads). Then Install App > the organisation > "Only select repositories" > `kaiu`. The number at the end of the installation's address (`.../settings/installations/<number>`) is the installation id.
+4. **Vercel environment variables** (Project Settings > Environment Variables, Production; mark the secrets Sensitive): `PUBLIC_SITE_URL=https://www.kaiuveneer.co.id`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`, `SESSION_SECRET` (make it with the command in `.env.example`), `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` (paste the whole `.pem`), `GITHUB_REPO=KAIU-Veneer/kaiu`. Redeploy so they take effect. If you set `ALLOWED_ORIGINS`, it must include `https://www.kaiuveneer.co.id`.
+
+Preview deployments cannot sign in: Google only accepts the registered redirect addresses.
+
+**Trying it.** `npm test` covers everything with Google, GitHub and Blob replaced. With the settings in `.env.local` and `npm run dev` running, `npm run admin:smoke` signs itself in with a locally minted cookie (so it skips Google), then checks that protected ops refuse an anonymous request, `me`, `products` and a real test upload to Blob. `npm run admin:smoke -- --publish` goes on to start the real workflow with a test veneer: set `GITHUB_BRANCH` to a test branch first. Google sign-in itself can only be tried by hand in a browser.
 
 ### Changing the room
 

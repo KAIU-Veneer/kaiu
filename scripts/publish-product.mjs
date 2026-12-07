@@ -16,7 +16,10 @@
  *   {
  *     "jobId": "2026-12-04-athens-new-oak",      letters, digits, - and _
  *     "action": "create" | "update" | "hide" | "unhide" | "delete",
- *     "requestedBy": "name@company.com",         optional, for the record
+ *     "requestedBy": "name@company.com",         optional, for the record; stays in
+ *                                                Blob, never in commits or logs
+ *     "requestedByName": "Siti",                 optional; the name the commit message
+ *                                                shows (the repository is public)
  *     "product": { ...the fields in src/productSchema.js... },
  *     "files": {                                 create and update only
  *       "swatch": "swatch.png",                  required to create
@@ -58,6 +61,7 @@ import { COLLECTIONS, PRODUCT_FIELDS, nameToFileBase, orderFields, validateProdu
 import { PROJECTS } from '../src/data.js';
 import { HIRES_DIR, HIRES_WEB_DIR } from '../src/hiRes.js';
 import { ROOM_VIEWS_DIR, sheetName } from '../src/roomViewPaths.js';
+import { LIMITS, MAX_RENDERS } from '../src/uploadLimits.js';
 import { SWATCH_COPY_WIDTHS, roomView, sizedCopy, webSheet } from './lib/images.mjs';
 import { ADMIN_MARKER, MANIFEST, buildManifest, manifestText, viewCount, writeManifest } from './lib/roomViews.mjs';
 
@@ -83,36 +87,10 @@ export const ALLOWED_DIRS = [
   'public/assets/room-views/',
 ];
 
+// The size and pixel limits live in src/uploadLimits.js, so the admin API can enforce the
+// same upload caps without loading sharp.
+export { LIMITS, MAX_RENDERS };
 const MB = 1024 * 1024;
-
-/**
- * Limits for each kind of photograph.
- *
- * File size: the caps the admin build asks for. The largest file in use
- * today is a 10.3 MB hi-res sheet (ZURICH PARCHMENT.png); swatches are under
- * 1 MB and room views under 0.5 MB, but uploads arrive before compression
- * (a Blender PNG render, a phone photo), hence the headroom.
- *
- * Pixel size, measured on the 219 swatches, 125 hi-res sheets and 362 room
- * views in the repo on 2026-12-04, each minimum set a little below the
- * smallest one in use, so nothing worse than today's weakest photo gets in:
- *   - swatch: narrowest 960 px (BERLIN CHROME OAK, 960 x 1280), shortest
- *     1144 px (BERLIN AUSTRIAN OAK, 1078 x 1144) -> at least 900 x 1100.
- *     Swatches are portrait; most are 2161 x 2701.
- *   - hi-res sheet: sheets are long strips, mostly landscape, but two are
- *     stored portrait, so the limit is on the long and short sides rather
- *     than width and height. Shortest long side 1600 px (OSLO WAVEMIST OAK,
- *     551 x 1600), shortest short side 381 px (CAIRO BLANC OAK, 2170 x 381)
- *     -> long side at least 1500, short side at least 350.
- *   - room view: every one is exactly 1080 x 1350 (4:5) -> at least
- *     1000 x 1250, and within 2% of 4:5, because the viewer shows every
- *     veneer's views in one frame of that shape.
- */
-export const LIMITS = {
-  swatch: { maxBytes: 20 * MB, minWidth: 900, minHeight: 1100 },
-  hires: { maxBytes: 30 * MB, minLongSide: 1500, minShortSide: 350 },
-  render: { maxBytes: 40 * MB, minWidth: 1000, minHeight: 1250 },
-};
 
 /**
  * The most pixels any upload may have, checked before it is decoded and
@@ -140,7 +118,6 @@ export const HIRES_JPEG_QUALITY = 92;
 /** Room views are stored at the size of every existing one. */
 export const ROOM_VIEW_SIZE = [1080, 1350];
 const ROOM_ASPECT_TOLERANCE = 0.02;
-export const MAX_RENDERS = 12;
 
 const MAX_JOB_BYTES = 1 * MB;
 const JOB_ID_PATTERN = /^[A-Za-z0-9_-]{1,100}$/;
@@ -268,6 +245,9 @@ function checkJobShape(job) {
   }
   if (job.requestedBy != null && (typeof job.requestedBy !== 'string' || job.requestedBy.length > 200 || /[<>]/.test(job.requestedBy))) {
     errors.push(err('requestedBy', 'requestedBy must be a short plain text.', 'requestedBy harus berupa teks singkat biasa.'));
+  }
+  if (job.requestedByName != null && (typeof job.requestedByName !== 'string' || job.requestedByName.length > 100 || /[<>]/.test(job.requestedByName))) {
+    errors.push(err('requestedByName', 'requestedByName must be a short plain text.', 'requestedByName harus berupa teks singkat biasa.'));
   }
   if (!job.product || typeof job.product !== 'object' || Array.isArray(job.product)) {
     errors.push(err('product', 'The job has no product.', 'Job tidak memiliki data produk.'));

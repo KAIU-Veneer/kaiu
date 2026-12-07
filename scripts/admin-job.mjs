@@ -332,15 +332,20 @@ export function guard(s, root = REPO) {
 const ACTION_WORDS = { create: 'Add', update: 'Update', hide: 'Hide', unhide: 'Unhide', delete: 'Delete' };
 
 /**
- * "<Action> <Product name> (by <requestedBy>)". The name comes from the
+ * "<Action> <Product name> (by <requestedByName>)". The name comes from the
  * catalogue after the change, or before it for a delete, so hide and delete
  * jobs (which carry only the id) still get a name.
+ *
+ * The repository is public, so its commit messages are too: they carry the
+ * person's display name only, never `requestedBy` (their email address, which
+ * lives in the private Blob store). A job without a name gets no "(by ...)",
+ * and a name that looks like an email address is cut at the "@".
  */
 export function commitMessage(job, result, productsAfter = [], productsBefore = []) {
   const id = result?.productId ?? job?.product?.id;
   const name = productsAfter.find((p) => p.id === id)?.name ?? productsBefore.find((p) => p.id === id)?.name ?? job?.product?.name ?? id ?? 'a veneer';
   const action = ACTION_WORDS[job?.action] ?? 'Change';
-  const by = oneLine(job?.requestedBy, 100);
+  const by = oneLine(String(job?.requestedByName ?? '').split('@')[0], 100);
   return `${action} ${oneLine(name, 100)}${by ? ` (by ${by})` : ''}`;
 }
 

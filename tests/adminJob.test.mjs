@@ -287,7 +287,7 @@ function publishInto(repo, s, { name = 'Athens New Oak', id = 'athens-new-oak' }
   write(path.join(repo, `public/assets/room-views/${name.toUpperCase()}/.admin-room-views`), '');
   write(path.join(repo, `public/assets/room-views/${name.toUpperCase()}/1.webp`), 'R');
   fs.rmSync(path.join(repo, 'public/assets/image/ATHENS A.webp'));
-  write(path.join(s.jobDir, 'job.json'), JSON.stringify({ jobId: JOB_ID, action: 'create', requestedBy: 'staff@example.com\nInjected: line', product: { name } }));
+  write(path.join(s.jobDir, 'job.json'), JSON.stringify({ jobId: JOB_ID, action: 'create', requestedBy: 'staff@example.com', requestedByName: 'Siti\nInjected: line', product: { name } }));
   write(path.join(s.jobDir, 'result.json'), JSON.stringify({ ok: true, productId: id, productUrl: `/products/${id}`, written: [], removed: [], errors: [] }));
 }
 
@@ -338,7 +338,7 @@ test('commit stages only the approved paths, leaves the sitemap out, and pushes 
   assert.equal(files.length, 5);
   assert.equal(gitIn(origin, 'log', '-1', '--format=%an <%ae>', 'main').trim(), 'KAIU Admin <admin-bot@noreply.kaiuveneer.co.id>');
   const subject = gitIn(origin, 'log', '-1', '--format=%s', 'main').trim();
-  assert.equal(subject, 'Add Athens New Oak (by staff@example.com Injected: line)');
+  assert.equal(subject, 'Add Athens New Oak (by Siti Injected: line)');
   assert.equal(gitIn(origin, 'rev-list', '--count', 'main').trim(), '2');
 });
 
@@ -387,7 +387,10 @@ test('commit with nothing changed records success without a commit', () => {
 
 test('commit messages name the veneer, even for a delete', () => {
   const before = [{ id: 'athens-a', name: 'Athens A' }];
-  assert.equal(commitMessage({ action: 'delete', requestedBy: 'x@y.z', product: { id: 'athens-a' } }, { productId: 'athens-a' }, [], before), 'Delete Athens A (by x@y.z)');
+  assert.equal(commitMessage({ action: 'delete', requestedBy: 'x@y.z', requestedByName: 'Xena', product: { id: 'athens-a' } }, { productId: 'athens-a' }, [], before), 'Delete Athens A (by Xena)');
+  // The email address never reaches the public commit message.
+  assert.equal(commitMessage({ action: 'hide', requestedBy: 'x@y.z', product: { id: 'athens-a' } }, { productId: 'athens-a' }, before, before), 'Hide Athens A');
+  assert.equal(commitMessage({ action: 'hide', requestedBy: 'x@y.z', requestedByName: 'x@y.z', product: { id: 'athens-a' } }, { productId: 'athens-a' }, before, before), 'Hide Athens A (by x)');
   assert.equal(commitMessage({ action: 'hide', product: { id: 'athens-a' } }, { productId: 'athens-a' }, before, before), 'Hide Athens A');
   assert.equal(commitMessage({ action: 'update', product: { id: 'athens-a', name: 'Athens B' } }, { productId: 'athens-a' }, [{ id: 'athens-a', name: 'Athens B' }], before), 'Update Athens B');
   assert.equal(oneLine('a\r\nb\tc', 120), 'a b c');

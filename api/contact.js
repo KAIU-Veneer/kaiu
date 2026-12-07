@@ -12,6 +12,8 @@
  *                           Defaults to the Vercel deployment's own origin.
  */
 
+import { clientIp, createRateLimiter, originAllowed, readJsonBody } from './_lib/http.js';
+
 const MAX_BODY_BYTES = 8 * 1024;
 
 const LIMITS = {
@@ -23,68 +25,9 @@ const LIMITS = {
 };
 const PROJECT_TYPES = new Set(['residential', 'commercial', 'hospitality', 'office', 'other']);
 
-// Best-effort throttle. Serverless instances are recycled and requests can be
-// spread across several of them, so this thins out floods rather than
-// guaranteeing a hard ceiling. Treat the Apps Script side as the real backstop.
-const RATE_LIMIT_MAX = 5;
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const hits = new Map();
-
-function rateLimited(key) {
-  const now = Date.now();
-  const recent = (hits.get(key) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-  recent.push(now);
-  hits.set(key, recent);
-
-  // Keep the map from growing without bound on a long-lived instance.
-  if (hits.size > 5000) {
-    for (const [k, times] of hits) {
-      if (times.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) hits.delete(k);
-    }
-  }
-  return recent.length > RATE_LIMIT_MAX;
-}
-
-function clientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length) return forwarded.split(',')[0].trim();
-  return req.socket?.remoteAddress || 'unknown';
-}
-
-function allowedOrigins(req) {
-  const configured = (process.env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
-  if (configured.length) return configured;
-
-  // Fall back to this request's own origin, so the check is a same-origin
-  // check. Set ALLOWED_ORIGINS in production to pin it to your real domains.
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
-  if (!host) return [];
-  const proto = req.headers['x-forwarded-proto'] || (req.socket?.encrypted ? 'https' : 'http');
-  return [`${proto}://${host}`];
-}
-
-/** Same-origin check, so another site cannot post through this endpoint. */
-function originAllowed(req) {
-  const allowed = allowedOrigins(req);
-  if (!allowed.length) return true;
-
-  const origin = req.headers.origin;
-  if (origin) return allowed.includes(origin);
-
-  // Some browsers omit Origin on same-origin form posts; fall back to Referer.
-  const referer = req.headers.referer;
-  if (referer) {
-    try {
-      return allowed.includes(new URL(referer).origin);
-    } catch {
-      return false;
-    }
-  }
-  return false;
-}
+// Best-effort throttle (api/_lib/http.js explains the limits of it). Treat the
+// Apps Script side as the real backstop.
+const rateLimited = createRateLimiter({ max: 5, windowMs: 10 * 60 * 1000 });
 
 /** Strip control characters (including CRLF) so nothing can forge sheet rows. */
 function clean(value, max) {
@@ -98,21 +41,6 @@ function clean(value, max) {
 
 function isEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-}
-
-async function readBody(req) {
-  if (req.body !== undefined && req.body !== null) {
-    if (typeof req.body === 'string') return JSON.parse(req.body);
-    return req.body;
-  }
-  let size = 0;
-  const chunks = [];
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new Error('payload too large');
-    chunks.push(chunk);
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
 export default async function handler(req, res) {
@@ -140,7 +68,7 @@ export default async function handler(req, res) {
 
   let body;
   try {
-    body = await readBody(req);
+    body = await readJsonBody(req, MAX_BODY_BYTES);
   } catch {
     return res.status(400).json({ ok: false, error: 'invalid_payload' });
   }
