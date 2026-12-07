@@ -231,7 +231,7 @@
 .st-preview-card:hover .swatch img { transform: none; }
 .st-preview-facts { display: grid; gap: 4px; color: var(--kaiu-muted); font-size: 15px; }
 .st-summary { display: grid; gap: 8px; }
-.st-summary li { padding: 12px 16px; background: var(--kaiu-paper); border: 1px solid var(--st-line); border-left: 4px solid var(--kaiu-gold-text); border-radius: 6px; }
+.st-summary li { padding: 12px 16px; background: var(--kaiu-cream-deep); border: 1px solid var(--st-line); border-radius: 6px; }
 
 /* ---- progress -------------------------------------------- */
 .st-job { max-width: 760px; }
