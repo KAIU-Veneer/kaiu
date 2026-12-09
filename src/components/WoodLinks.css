@@ -1,0 +1,17 @@
+.wood-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.wood-links a {
+  display: inline-block;
+  padding-block: 10px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.wood-links a:hover { color: var(--kaiu-brown-mid); }

@@ -6,6 +6,7 @@ import useReveal from "../useReveal.js";
 import { cardSwatch, projectPhoto, IMAGE_SIZES } from "../imageSrc.js";
 import useDocumentMeta from '../useDocumentMeta.js';
 import WorkshopVideo from "../components/WorkshopVideo.jsx";
+import WoodLinks from "../components/WoodLinks.jsx";
 import "./Home.css";
 
 // Seven real sheets from the range, grey first, then pale to dark, standing edge to edge.
@@ -293,6 +294,16 @@ export default function Home() {
               </span>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* ---------------- WHAT WE SUPPLY ---------------- */}
+      {/* Says plainly what is sold and where, and links to each wood. */}
+      <section className="supply" data-header-surface="light" aria-labelledby="supply-title">
+        <h2 id="supply-title">{t.home.supplyTitle}</h2>
+        <div>
+          <p>{t.home.supplyDesc}</p>
+          <WoodLinks />
         </div>
       </section>
 

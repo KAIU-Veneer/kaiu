@@ -144,6 +144,9 @@
   padding: 0;
   list-style: none;
 }
+.pd-spec-link { color: var(--kaiu-ink); text-decoration: underline; text-underline-offset: 4px; }
+.pd-spec-link:hover { color: var(--kaiu-brown-mid); }
+.pd-used-in { margin: var(--space-sm) 0 0; font-size: 14px; line-height: 1.9; color: var(--kaiu-muted); }
 .pd-related-card { display: block; color: var(--kaiu-ink); }
 .pd-related-card img {
   display: block;

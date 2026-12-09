@@ -33,6 +33,7 @@ import {
   shortProductName,
   sitemapPaths,
 } from '../src/siteMeta.js';
+import { WOOD_TYPES, productsOfWood, woodCopy, woodLabel } from '../src/woodTypes.js';
 
 const DIST = 'dist';
 const shell = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -159,6 +160,7 @@ const NOSCRIPT_ID = [
   '     Email <a href="mailto:kaiuveneer@gmail.com">kaiuveneer@gmail.com</a>,',
   '     telepon <a href="tel:+628131205377">+62 813 1205 377</a>.</p>',
   '  <ul>',
+  ...WOOD_TYPES.map((wood) => `    <li><a href="/id/veneer/${wood.id}">${woodLabel(wood, 'id')}</a></li>`),
   '    <li><a href="/id/products">Koleksi veneer: Athens, Berlin, Cairo, Cannes, Oslo, dan Zurich</a></li>',
   '    <li><a href="/id/projects">Proyek dengan veneer KAIU</a></li>',
   '    <li><a href="/id/services">Layanan: veneer, fabrikasi panel, dan finishing</a></li>',
@@ -229,6 +231,31 @@ function buildPages(lang) {
       title,
       description,
       noscript: staticNoscript[route] || (lang === 'id' ? NOSCRIPT_ID : undefined),
+    });
+  }
+
+  // ---- one wood ----
+  for (const wood of WOOD_TYPES) {
+    const route = `/veneer/${wood.id}`;
+    const veneers = productsOfWood(PRODUCTS, wood.id);
+    const copy = woodCopy(wood, veneers.length, lang);
+    pages.set(route, {
+      title: copy.title,
+      description: copy.description,
+      image: socialImage(veneers[0].image),
+      breadcrumbs: crumbs([
+        [w.home, '/'],
+        [w.products, '/products'],
+        [woodLabel(wood, lang), route],
+      ]),
+      noscript: [
+        `  <h1>${esc(copy.heading)}</h1>`,
+        `  <p>${esc(copy.intro)}</p>`,
+        '  <ul>',
+        ...veneers.map((p) => `    <li><a href="${link(`/products/${esc(p.id)}`)}">${esc(p.name)}</a></li>`),
+        '  </ul>',
+        `  <p><a href="${link('/products')}">${esc(w.allVeneers)}</a> · <a href="${link('/contact')}">${esc(w.requestSample)}</a></p>`,
+      ].join('\n'),
     });
   }
 

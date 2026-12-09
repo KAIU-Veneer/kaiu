@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { pillClass } from '../components/Shared.jsx';
 import { roomViewUrls } from '../components/RoomViews.jsx';
-import { PRODUCTS, DEFAULT_DIMENSION } from '../data.js';
+import { PRODUCTS, PROJECTS, DEFAULT_DIMENSION } from '../data.js';
 import { useLanguage } from '../LanguageContext.jsx';
 import { webSheetUrl, fallBackTo } from '../hiRes.js';
 import { cardSwatch, visualSwatch, IMAGE_SIZES } from '../imageSrc.js';
 import { clampDescription, productTitle } from '../siteMeta.js';
+import { woodLabel, woodTypeOf } from '../woodTypes.js';
 import useDocumentMeta from '../useDocumentMeta.js';
 import './ProductDetail.css';
 
@@ -118,7 +119,11 @@ export default function ProductDetail() {
   const sheetPath = sheet.split('?')[0];
   const downloadName = product.name.toUpperCase() + sheetPath.slice(sheetPath.lastIndexOf('.'));
 
+  const wood = woodTypeOf(product);
+  const usedIn = PROJECTS.filter((project) => project.veneers?.includes(product.id));
+
   const specs = [
+    [pd.specWood, wood && <Link to={`/veneer/${wood.id}`} className="pd-spec-link">{woodLabel(wood, lang)}</Link>],
     [pd.specCollection, pd.collectionOf.replace('{name}', product.collectionLabel)],
     [pd.specSize, size],
     [pd.specFinish, pickLang(product, 'finish', lang)],
@@ -149,7 +154,7 @@ export default function ProductDetail() {
 
         <div className="pd-info">
           <span className="pd-eyebrow">{pd.collectionOf.replace('{name}', product.collectionLabel)}</span>
-          <h1>{shortName}</h1>
+          <h1>{lang === 'id' ? `Veneer ${shortName}` : `${shortName} veneer`}</h1>
           <p className="pd-desc">{(lang === 'id' ? product.idLongDesc : product.longDesc).split(product.name).join(shortName)}</p>
 
           <dl className="pd-specs">
@@ -160,6 +165,18 @@ export default function ProductDetail() {
               </div>
             ))}
           </dl>
+
+          {usedIn.length > 0 && (
+            <p className="pd-used-in">
+              {pd.usedIn}{' '}
+              {usedIn.map((project, i) => (
+                <React.Fragment key={project.id}>
+                  {i > 0 && ', '}
+                  <Link to={`/projects/${project.id}`} className="pd-spec-link">{project.title}</Link>
+                </React.Fragment>
+              ))}
+            </p>
+          )}
 
           <div className="pd-actions">
             <Link to="/contact" className={pillClass()}>{pd.requestSample}</Link>
