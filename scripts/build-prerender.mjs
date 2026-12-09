@@ -109,9 +109,8 @@ function render(route, page, lang = 'en') {
 const WORDS = {
   en: {
     home: 'Home', products: 'Products', projects: 'Projects',
-    collection: 'Collection', species: 'Species', sheetSize: 'Sheet size', finish: 'Finish',
+    collection: 'Collection', species: 'Species', sheetSize: 'Sheet size',
     veneerName: (name) => `${name} veneer`,
-    collectionCategory: (label) => `${label} veneer`,
     allVeneers: 'All KAIU veneers', requestSample: 'Request a sample',
     allProjects: 'All KAIU projects',
     roomIn: (room, location, designer) => `${room} in ${location}${designer ? `, by ${designer}` : ''}.`,
@@ -126,9 +125,8 @@ const WORDS = {
   },
   id: {
     home: 'Beranda', products: 'Produk', projects: 'Proyek',
-    collection: 'Koleksi', species: 'Spesies', sheetSize: 'Ukuran lembar', finish: 'Finishing',
+    collection: 'Koleksi', species: 'Spesies', sheetSize: 'Ukuran lembar',
     veneerName: (name) => `Veneer ${name}`,
-    collectionCategory: (label) => `Veneer ${label}`,
     allVeneers: 'Semua veneer KAIU', requestSample: 'Minta sampel',
     allProjects: 'Semua proyek KAIU',
     roomIn: (room, location, designer) => `${room} di ${location}${designer ? `, oleh ${designer}` : ''}.`,
@@ -249,35 +247,8 @@ function buildPages(lang) {
       description,
       image,
       ogType: 'product',
-      schema: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'Product',
-          name: product.name,
-          description,
-          image,
-          url: SITE_URL + link(route),
-          sku: product.id,
-          category: w.collectionCategory(product.collectionLabel),
-          material: species || undefined,
-          brand: { '@type': 'Brand', name: 'KAIU' },
-          manufacturer: { '@id': `${SITE_URL}/#organization` },
-          // Prices are quoted per project, so the offer states availability
-          // and who sells it without inventing a number.
-          offers: {
-            '@type': 'Offer',
-            availability: 'https://schema.org/InStock',
-            priceCurrency: 'IDR',
-            url: SITE_URL + link(route),
-            seller: { '@id': `${SITE_URL}/#organization` },
-          },
-          additionalProperty: [
-            { '@type': 'PropertyValue', name: w.collection, value: product.collectionLabel },
-            { '@type': 'PropertyValue', name: w.sheetSize, value: dimension },
-            { '@type': 'PropertyValue', name: w.finish, value: pick(product, 'finish', lang) },
-          ].filter((p) => p.value),
-        },
-      ],
+      // No Product structured data: Google rejects it without a price, and
+      // KAIU quotes per project.
       breadcrumbs: crumbs([
         [w.home, '/'],
         [w.products, '/products'],

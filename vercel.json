@@ -16,6 +16,11 @@
       "permanent": true
     },
     {
+      "source": "/id/products/berlin-graphite-chedar-tree",
+      "destination": "/id/products/berlin-graphite-cedar-tree",
+      "permanent": true
+    },
+    {
       "source": "/products/athens-smoked-chesnut-oak",
       "destination": "/products/athens-smoked-chestnut-oak",
       "permanent": true
