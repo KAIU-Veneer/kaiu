@@ -3988,6 +3988,69 @@
     "idLongDesc": "Zurich Moonstone adalah veneer yang dibentuk: lapisan putih tegas menyerupai garis kontur berjalin dengan pita mengalir berwarna teal, hijau, dan merah karat. Tampilannya seperti batu akik yang dipoles atau peta kontur berwarna, karya seni fungsional untuk dinding atau furnitur."
   },
   {
+    "id": "zurich-moss-lime",
+    "name": "Zurich Moss Lime",
+    "collection": "zurich",
+    "collectionLabel": "Zurich",
+    "tones": [
+      "light",
+      "colorful"
+    ],
+    "dimension": "2500 x 640 x 0.4mm",
+    "species": "Dyed Engineered Wood",
+    "idSpecies": "Kayu Rekayasa Diwarnai",
+    "image": "/assets/image/ZURICH MOSS LIME.webp",
+    "hiResImage": "/assets/hires/ZURICH MOSS LIME.png",
+    "bestFor": "Playful feature walls, retail displays, bright bespoke furniture",
+    "idBestFor": "dinding aksen ceria, display ritel, furnitur custom cerah",
+    "finish": "Satin",
+    "idFinish": "Satin",
+    "longDesc": "Zurich Moss Lime is a bright lime-yellow veneer broken by soft, creamy pools of pale wood, like light through leaves. Fine grain lines still run underneath, so it reads as timber, just at full volume.",
+    "idLongDesc": "Zurich Moss Lime adalah veneer kuning limau cerah yang disela genangan lembut kayu pucat berwarna krem, seperti cahaya yang menembus dedaunan. Garis serat halus tetap terlihat di bawahnya, jadi tetap terbaca sebagai kayu, hanya dengan warna penuh."
+  },
+  {
+    "id": "zurich-navy-grain",
+    "name": "Zurich Navy Grain",
+    "collection": "zurich",
+    "collectionLabel": "Zurich",
+    "tones": [
+      "cool",
+      "dark"
+    ],
+    "dimension": "2500 x 640 x 0.4mm",
+    "species": "Dyed Engineered Wood",
+    "idSpecies": "Kayu Rekayasa Diwarnai",
+    "image": "/assets/image/ZURICH NAVY GRAIN.webp",
+    "hiResImage": "/assets/hires/ZURICH NAVY GRAIN.png",
+    "bestFor": "Wardrobes and cabinetry, hospitality joinery, tailored feature walls",
+    "idBestFor": "lemari dan kabinet, pengerjaan kayu hospitality, dinding aksen yang rapi",
+    "finish": "Matte lacquer",
+    "idFinish": "Pelapis Matte",
+    "longDesc": "Zurich Navy Grain has a straight, tight grain in deep navy, with brighter cobalt lines running the length of the sheet. Calm and tailored from a distance, it shows its colour up close.",
+    "idLongDesc": "Zurich Navy Grain memiliki serat lurus dan rapat berwarna biru navy pekat, dengan garis biru kobalt yang lebih terang sepanjang lembaran. Tenang dan rapi dari jauh, warnanya baru terlihat dari dekat."
+  },
+  {
+    "id": "zurich-ocean-contour",
+    "name": "Zurich Ocean Contour",
+    "collection": "zurich",
+    "collectionLabel": "Zurich",
+    "tones": [
+      "light",
+      "colorful"
+    ],
+    "dimension": "2500 x 640 x 0.4mm",
+    "species": "Dyed Engineered Wood",
+    "idSpecies": "Kayu Rekayasa Diwarnai",
+    "image": "/assets/image/ZURICH OCEAN CONTOUR.webp",
+    "hiResImage": "/assets/hires/ZURICH OCEAN CONTOUR.png",
+    "bestFor": "Statement walls, beach and resort interiors, play areas",
+    "idBestFor": "dinding statement, interior pantai dan resort, area bermain",
+    "finish": "Satin",
+    "idFinish": "Satin",
+    "longDesc": "Zurich Ocean Contour swirls bright turquoise through pale cream wood in loose, marbled waves. It looks like moving water or a contour map, and brings a lot of energy to a single wall or piece.",
+    "idLongDesc": "Zurich Ocean Contour memutar warna toska cerah di antara kayu krem pucat dalam gelombang marmer yang lepas. Tampak seperti air yang bergerak atau peta kontur, dan memberi banyak energi pada satu dinding atau satu perabot."
+  },
+  {
     "id": "zurich-parchment",
     "name": "Zurich Parchment",
     "collection": "zurich",
@@ -4065,6 +4128,27 @@
     "idFinish": "Glossy tinggi atau Satin",
     "longDesc": "Zurich Sapphire saturates the broad sweeping arcs of a grain with an intense, electric royal blue. The lighter grain lines stand out against the deep dye, a dramatic, jewel-toned finish.",
     "idLongDesc": "Zurich Sapphire meresapi menyapu lebar serat dengan biru royal elektrik yang intens. Garis serat yang lebih terang tampak menonjol di atas pewarna yang pekat, finishing dramatis bernuansa permata."
+  },
+  {
+    "id": "zurich-snowfall",
+    "name": "Zurich Snowfall",
+    "collection": "zurich",
+    "collectionLabel": "Zurich",
+    "tones": [
+      "cool",
+      "dark"
+    ],
+    "dimension": "2500 x 640 x 0.4mm",
+    "species": "Engineered Wood",
+    "idSpecies": "Kayu Rekayasa",
+    "image": "/assets/image/ZURICH SNOWFALL.webp",
+    "hiResImage": "/assets/hires/ZURICH SNOWFALL.png",
+    "bestFor": "Feature walls, hotel and restaurant interiors, cabinet fronts",
+    "idBestFor": "dinding aksen, interior hotel dan restoran, muka kabinet",
+    "finish": "Matte lacquer",
+    "idFinish": "Pelapis Matte",
+    "longDesc": "Zurich Snowfall scatters small cream flecks in loose vertical lines across a dark grey-brown grain, like snow falling past a window at night. Quiet up close, with a gentle rhythm across a full wall.",
+    "idLongDesc": "Zurich Snowfall menaburkan bintik-bintik krem kecil dalam garis vertikal yang longgar di atas serat cokelat keabuan gelap, seperti salju yang turun di balik jendela pada malam hari. Tenang dari dekat, dengan ritme lembut di sepanjang dinding."
   },
   {
     "id": "zurich-starry-sky",
@@ -4166,6 +4250,27 @@
     "idFinish": "Alami dipoles",
     "longDesc": "Zurich Vibrant Jade is all colour and movement. Deeply dyed veneers in jade green, mustard, rust red and slate blue are layered and sculpted into a diagonal wave, an expressive piece of functional art.",
     "idLongDesc": "Zurich Vibrant Jade sepenuhnya tentang warna dan gerak. Veneer yang diwarnai pekat dalam hijau giok, mustard, merah karat, dan biru slate dilapis dan dibentuk menjadi gelombang diagonal, karya seni fungsional yang ekspresif."
+  },
+  {
+    "id": "zurich-volcanic-red",
+    "name": "Zurich Volcanic Red",
+    "collection": "zurich",
+    "collectionLabel": "Zurich",
+    "tones": [
+      "warm",
+      "colorful"
+    ],
+    "dimension": "2500 x 640 x 0.4mm",
+    "species": "Dyed Engineered Wood",
+    "idSpecies": "Kayu Rekayasa Diwarnai",
+    "image": "/assets/image/ZURICH VOLCANIC RED.webp",
+    "hiResImage": "/assets/hires/ZURICH VOLCANIC RED.png",
+    "bestFor": "Feature joinery, bar and restaurant interiors, statement furniture",
+    "idBestFor": "pengerjaan kayu aksen, interior bar dan restoran, furnitur statement",
+    "finish": "Satin",
+    "idFinish": "Satin",
+    "longDesc": "Zurich Volcanic Red is a long, straight rosewood-style grain dyed a hot orange-red, with dark streaks running through it. Warm and bold, it brings colour to a room while still looking like real wood.",
+    "idLongDesc": "Zurich Volcanic Red adalah serat panjang dan lurus bergaya rosewood yang diwarnai merah jingga menyala, dengan guratan gelap di sepanjangnya. Hangat dan berani, memberi warna pada ruangan namun tetap tampak seperti kayu asli."
   },
   {
     "id": "zurich-walnut-grid",
