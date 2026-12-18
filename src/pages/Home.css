@@ -433,3 +433,16 @@
   .work-card-image img,
   .work-card-arrow { transition: none; }
 }
+
+/* ---------------- WHAT WE SUPPLY ---------------- */
+.supply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-md) var(--gap-split);
+  padding: var(--section-y) var(--page-x);
+}
+.supply h2 { margin: 0; font-size: clamp(28px, 3vw, 42px); font-weight: 400; }
+.supply p { margin: 0 0 var(--space-sm); max-width: 560px; line-height: 1.75; color: var(--kaiu-muted); }
+@media (max-width: 900px) {
+  .supply { grid-template-columns: minmax(0, 1fr); }
+}

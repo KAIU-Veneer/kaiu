@@ -23,6 +23,7 @@ const ProjectDetail = lazy(() => import('./pages/ProjectDetail.jsx'));
 const Services = lazy(() => import('./pages/Services.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const Wood = lazy(() => import('./pages/Wood.jsx'));
 
 export default function App() {
   const { t } = useLanguage();
@@ -41,6 +42,7 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/products" element={<Products />} />
             <Route path="/products/:id" element={<ProductDetail />} />
+            <Route path="/veneer/:type" element={<Wood />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/:id" element={<ProjectDetail />} />
             <Route path="/services" element={<Services />} />

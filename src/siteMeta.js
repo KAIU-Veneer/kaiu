@@ -9,6 +9,8 @@
  * sitemap entry must say. Pointing them at the address that redirects would
  * split one page's standing across two URLs.
  */
+import { WOOD_TYPES } from './woodTypes.js';
+
 export const SITE_URL = 'https://www.kaiuveneer.co.id';
 
 /** Appended to every title, so a result reads as one site. */
@@ -128,6 +130,7 @@ export const projectTitle = (project, lang = 'en') => {
 /** Every page the sitemap should list, in the order a visitor would meet them. */
 export const sitemapPaths = (products, projects) => [
   ...STATIC_PATHS,
+  ...WOOD_TYPES.map((w) => `/veneer/${w.id}`),
   ...projects.map((p) => `/projects/${p.id}`),
   ...products.map((p) => `/products/${p.id}`),
 ];

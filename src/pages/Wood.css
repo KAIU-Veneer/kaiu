@@ -1,0 +1,12 @@
+.wood-intro {
+  max-width: 640px;
+  margin: var(--space-sm) 0 0;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--kaiu-muted);
+}
+.wood-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-md) 0; }
+
+.wood-block { margin-top: var(--space-xl); padding-top: var(--space-xl); border-top: 1px solid var(--hairline); }
+.wood-block h2 { margin: 0 0 var(--space-sm); font-size: clamp(24px, 2.4vw, 32px); font-weight: 400; }
+.wood-block p { max-width: 640px; margin: 0 0 var(--space-xs); line-height: 1.75; color: var(--kaiu-muted); }

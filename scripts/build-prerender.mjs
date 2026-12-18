@@ -39,6 +39,7 @@ import {
 } from '../src/siteMeta.js';
 import { ADMIN_PATH } from '../src/adminPath.js';
 import { adminShell, esc, render as renderPage } from './lib/prerenderHtml.mjs';
+import { WOOD_TYPES, productsOfWood, woodCopy, woodLabel } from '../src/woodTypes.js';
 
 const DIST = 'dist';
 const shell = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -57,9 +58,8 @@ const render = (route, page, lang = 'en') => renderPage(shell, route, page, lang
 const WORDS = {
   en: {
     home: 'Home', products: 'Products', projects: 'Projects',
-    collection: 'Collection', species: 'Species', sheetSize: 'Sheet size', finish: 'Finish',
+    collection: 'Collection', species: 'Species', sheetSize: 'Sheet size',
     veneerName: (name) => `${name} veneer`,
-    collectionCategory: (label) => `${label} veneer`,
     allVeneers: 'All KAIU veneers', requestSample: 'Request a sample',
     allProjects: 'All KAIU projects',
     roomIn: (room, location, designer) => `${room} in ${location}${designer ? `, by ${designer}` : ''}.`,
@@ -74,9 +74,8 @@ const WORDS = {
   },
   id: {
     home: 'Beranda', products: 'Produk', projects: 'Proyek',
-    collection: 'Koleksi', species: 'Spesies', sheetSize: 'Ukuran lembar', finish: 'Finishing',
+    collection: 'Koleksi', species: 'Spesies', sheetSize: 'Ukuran lembar',
     veneerName: (name) => `Veneer ${name}`,
-    collectionCategory: (label) => `Veneer ${label}`,
     allVeneers: 'Semua veneer KAIU', requestSample: 'Minta sampel',
     allProjects: 'Semua proyek KAIU',
     roomIn: (room, location, designer) => `${room} di ${location}${designer ? `, oleh ${designer}` : ''}.`,
@@ -109,6 +108,7 @@ const NOSCRIPT_ID = [
   '     Email <a href="mailto:kaiuveneer@gmail.com">kaiuveneer@gmail.com</a>,',
   '     telepon <a href="tel:+628131205377">+62 813 1205 377</a>.</p>',
   '  <ul>',
+  ...WOOD_TYPES.map((wood) => `    <li><a href="/id/veneer/${wood.id}">${woodLabel(wood, 'id')}</a></li>`),
   '    <li><a href="/id/products">Koleksi veneer: Athens, Berlin, Cairo, Cannes, Oslo, dan Zurich</a></li>',
   '    <li><a href="/id/projects">Proyek dengan veneer KAIU</a></li>',
   '    <li><a href="/id/services">Layanan: veneer, fabrikasi panel, dan finishing</a></li>',
@@ -182,6 +182,31 @@ function buildPages(lang) {
     });
   }
 
+  // ---- one wood ----
+  for (const wood of WOOD_TYPES) {
+    const route = `/veneer/${wood.id}`;
+    const veneers = productsOfWood(PRODUCTS, wood.id);
+    const copy = woodCopy(wood, veneers.length, lang);
+    pages.set(route, {
+      title: copy.title,
+      description: copy.description,
+      image: socialImage(veneers[0].image),
+      breadcrumbs: crumbs([
+        [w.home, '/'],
+        [w.products, '/products'],
+        [woodLabel(wood, lang), route],
+      ]),
+      noscript: [
+        `  <h1>${esc(copy.heading)}</h1>`,
+        `  <p>${esc(copy.intro)}</p>`,
+        '  <ul>',
+        ...veneers.map((p) => `    <li><a href="${link(`/products/${esc(p.id)}`)}">${esc(p.name)}</a></li>`),
+        '  </ul>',
+        `  <p><a href="${link('/products')}">${esc(w.allVeneers)}</a> · <a href="${link('/contact')}">${esc(w.requestSample)}</a></p>`,
+      ].join('\n'),
+    });
+  }
+
   // ---- one veneer ----
   for (const product of PRODUCTS) {
     const route = `/products/${product.id}`;
@@ -197,35 +222,8 @@ function buildPages(lang) {
       description,
       image,
       ogType: 'product',
-      schema: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'Product',
-          name: product.name,
-          description,
-          image,
-          url: SITE_URL + link(route),
-          sku: product.id,
-          category: w.collectionCategory(product.collectionLabel),
-          material: species || undefined,
-          brand: { '@type': 'Brand', name: 'KAIU' },
-          manufacturer: { '@id': `${SITE_URL}/#organization` },
-          // Prices are quoted per project, so the offer states availability
-          // and who sells it without inventing a number.
-          offers: {
-            '@type': 'Offer',
-            availability: 'https://schema.org/InStock',
-            priceCurrency: 'IDR',
-            url: SITE_URL + link(route),
-            seller: { '@id': `${SITE_URL}/#organization` },
-          },
-          additionalProperty: [
-            { '@type': 'PropertyValue', name: w.collection, value: product.collectionLabel },
-            { '@type': 'PropertyValue', name: w.sheetSize, value: dimension },
-            { '@type': 'PropertyValue', name: w.finish, value: pick(product, 'finish', lang) },
-          ].filter((p) => p.value),
-        },
-      ],
+      // No Product structured data: Google rejects it without a price, and
+      // KAIU quotes per project.
       breadcrumbs: crumbs([
         [w.home, '/'],
         [w.products, '/products'],
