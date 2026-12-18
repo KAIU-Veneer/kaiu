@@ -37,6 +37,30 @@ The dev server runs the `api/` functions itself (see the `kaiu-api-routes` plugi
 
 Every page and component owns its own CSS file, imported at the top of its `.jsx`. Only truly per-item dynamic values (a product's swatch color, a project's gradient) stay as inline `style`, since those come from data, not design.
 
+## Admin (adding and changing veneers without a developer)
+
+Staff add, edit, hide, unhide and delete veneers, with their photos, at **`https://www.kaiuveneer.co.id/studio`** (the `www` address: Google's sign-in is only registered there). No git, terminal or GitHub is needed. This replaces editing `src/products.json` and running the image scripts by hand, which still works (see "Giving a veneer its sheet and room images" and the command-line fallback below).
+
+How it works:
+
+1. **Sign in with Google.** Only the emails in the `ADMIN_EMAILS` setting get in. The session is a signed cookie that lasts 8 hours, and the list is checked on every request.
+2. **Fill in the form and choose photos.** The page (`src/studio/`, English and Indonesian) checks the photos, and sends them straight to a private **Vercel Blob** store.
+3. **Publish.** The server (`api/admin.js`) saves the request in Blob and starts a **GitHub Action** (`.github/workflows/publish-product.yml`) through a GitHub App.
+4. **The Action** runs `scripts/publish-product.mjs`, which checks and converts the photos and updates `src/products.json`, `src/roomViews.json` and the photo folders, tests `npm run build`, and makes one commit on `main` titled with the action, the veneer and the person's display name (never an email: the repository is public). Vercel deploys it.
+5. **The page follows** the job (Uploading, Waiting, Processing, Live). A change is on the site about 3 to 7 minutes after Publish.
+
+Photo rules (from `src/uploadLimits.js`): swatch at least 900 x 1100 px, up to 20 MB, and **4:5** (the public product card shows every swatch in a 4:5 frame and stretches other shapes); hi-res sheet long side at least 1500 px and short side at least 350 px, up to 30 MB; room views within 2% of 4:5, at least 1000 x 1250 px, stored at 1080 x 1350, up to 40 MB and 12 per veneer. PNG, JPEG or WebP only. New room renders still need Blender and the room `.blend` (see "Room views").
+
+**Guides**
+
+- [Staff guide](docs/admin/staff-guide.md): for the people adding products. Indonesian first, then English, with screenshots.
+- [Owner guide](docs/admin/owner-guide.md): for the people who own the accounts. Accounts, one-time setup order, adding and removing staff (an `ADMIN_EMAILS` change needs a **redeploy** in Vercel), every secret and how to rotate it, undoing a publish, costs, troubleshooting.
+- [Security tests](docs/admin/security-tests.md), including the "Needs live test" checklist to run once after the first deploy, and [Vercel firewall](docs/admin/firewall.md).
+
+**Where the technical details are**, further down in this file: [Publishing from the admin page](#publishing-from-the-admin-page-the-github-action) (the Action, its secrets), [The admin API](#the-admin-api-sign-in-uploads-publishing) (operations, sessions, settings, one-time setup), [The admin page](#the-admin-page-studio) (the screens, `vercel.json` headers, what is kept in the browser), and [the command-line fallback](#publishing-a-veneer-from-the-command-line-the-manual-fallback).
+
+**One-time setup, in order:** create the Google OAuth client, the GitHub App and the private Blob store; set the environment variables in Vercel (and the GitHub secret `BLOB_READ_WRITE_TOKEN`); deploy; run the eight live tests in `docs/admin/security-tests.md`; then set up the firewall. The steps, with the exact redirect address, are in the owner guide (section 3) and under "The admin API" below.
+
 ## Spacing
 
 All page padding, section rhythm, and grid gutters come from tokens defined once in `src/index.css`:
@@ -49,7 +73,7 @@ Those tokens are redefined at two breakpoints (900px and 640px) and nowhere else
 
 `/` `/about` `/products` `/products/:id` `/projects` `/projects/:id` `/services` `/contact`
 
-Anything else renders the custom 404 page (`src/pages/NotFound.jsx`). `vercel.json` rewrites unknown paths to `index.html` so the router can handle them, while leaving `/api/*` alone.
+Anything else renders the custom 404 page (`src/pages/NotFound.jsx`). `vercel.json` has no catch-all rewrite: every page is prerendered to its own file, and Vercel answers an address with no file of its own with the built `dist/404.html` and a real 404 status. (`/studio`, the admin page, is not a route of this router; see "Admin" below.)
 
 ## Contact form and secrets
 
@@ -73,6 +97,8 @@ Images come from either of two places, and hand renders always win:
 Both write `public/assets/room-views/<VENEER NAME>/<n>.webp` and then rebuild `src/roomViews.json`, which lists each veneer and how many views it has. A product finds its folder by its hi-res sheet name, or failing that by its own name in capitals. The viewer is `src/components/RoomViews.jsx`.
 
 ### Giving a veneer its sheet and room images
+
+> Staff normally do this from the admin page now (see "Admin" above). The by-hand steps below are for a developer, for example to make Blender room views or to bulk-add veneers.
 
 Everything is keyed on the veneer's name in capitals. A file called
 `BERLIN PEARL STRIPES.png` belongs to the product named `Berlin Pearl Stripes`,
