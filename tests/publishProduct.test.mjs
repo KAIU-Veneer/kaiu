@@ -120,8 +120,6 @@ const DETAILS = {
   idSpecies: 'Oak Putih (Quercus alba)',
   bestFor: 'Wall panels',
   idBestFor: 'Panel dinding',
-  finish: 'Natural',
-  idFinish: 'Natural',
   longDesc: 'A test veneer.',
   idLongDesc: 'Veneer uji.',
 };
@@ -328,9 +326,9 @@ test('an update changes only the fields it is given', async () => {
   const root = makeRoot();
   await createFull(root);
   const before = product(root, ID);
-  const result = await run(root, { action: 'update', product: { id: ID, finish: 'Matte', idFinish: 'Doff' } });
+  const result = await run(root, { action: 'update', product: { id: ID, bestFor: 'Doors', idBestFor: 'Pintu' } });
   assert.equal(result.ok, true, JSON.stringify(result.errors));
-  assert.deepEqual(product(root, ID), { ...before, finish: 'Matte', idFinish: 'Doff' });
+  assert.deepEqual(product(root, ID), { ...before, bestFor: 'Doors', idBestFor: 'Pintu' });
   assert.equal(result.written.length, 1); // products.json only
 });
 

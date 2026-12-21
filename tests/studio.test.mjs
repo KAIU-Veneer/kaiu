@@ -238,7 +238,7 @@ test('a new veneer sends tidy text, leaves out the default size and empty option
   const product = productFromForm(sample(), { mode: 'create' });
   assert.equal(product.name, 'Athens Test Oak');
   assert.equal('dimension' in product, false);
-  for (const key of ['bestFor', 'idBestFor', 'finish', 'idFinish']) assert.equal(key in product, false, key);
+  for (const key of ['bestFor', 'idBestFor']) assert.equal(key in product, false, key);
   assert.deepEqual(product.tones, ['light', 'warm']);
   // A size other than the default is kept.
   assert.equal(productFromForm(sample({ dimension: '2500 x 640 x 0.4mm' }), { mode: 'create' }).dimension, '2500 x 640 x 0.4mm');
@@ -247,14 +247,14 @@ test('a new veneer sends tidy text, leaves out the default size and empty option
 });
 
 test('an edit names the veneer, cannot change its name and clears what was cleared', () => {
-  const original = ALL_PRODUCTS.find((p) => p.bestFor && p.finish && !p.dimension);
-  const form = { ...formFromProduct(original), bestFor: '', idFinish: '   ', longDesc: '  New text  ' };
+  const original = ALL_PRODUCTS.find((p) => p.bestFor && p.idBestFor && !p.dimension);
+  const form = { ...formFromProduct(original), bestFor: '', idBestFor: '   ', longDesc: '  New text  ' };
   const product = productFromForm(form, { mode: 'update', original });
   assert.equal(product.id, original.id);
   assert.equal(product.name, original.name);
   // Cleared optional fields are sent empty: for an edit, "not mentioned" means "unchanged".
   assert.equal(product.bestFor, '');
-  assert.equal(product.idFinish, '');
+  assert.equal(product.idBestFor, '');
   assert.equal(product.longDesc, 'New text');
   assert.equal('dimension' in product, false);
   assert.equal(validateForm(form, { mode: 'update', original, existing: ALL_PRODUCTS }).name, undefined);

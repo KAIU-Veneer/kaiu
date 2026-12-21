@@ -32,6 +32,7 @@ import {
   STATIC_META_PATHS,
   clampDescription,
   pathInLang,
+  productDescription,
   productTitle,
   projectTitle,
   shortProductName,
@@ -57,9 +58,8 @@ const render = (route, page, lang = 'en') => renderPage(shell, route, page, lang
 /** The words a page is built from, in each language. */
 const WORDS = {
   en: {
-    home: 'Home', products: 'Products', projects: 'Projects',
+    home: 'Home', products: 'Products', projects: 'Projects', collections: 'Collections',
     collection: 'Collection', species: 'Species', sheetSize: 'Sheet size',
-    veneerName: (name) => `${name} veneer`,
     allVeneers: 'All KAIU veneers', requestSample: 'Request a sample',
     allProjects: 'All KAIU projects',
     roomIn: (room, location, designer) => `${room} in ${location}${designer ? `, by ${designer}` : ''}.`,
@@ -73,9 +73,8 @@ const WORDS = {
     inRoom: 'in',
   },
   id: {
-    home: 'Beranda', products: 'Produk', projects: 'Proyek',
+    home: 'Beranda', products: 'Produk', projects: 'Proyek', collections: 'Koleksi',
     collection: 'Koleksi', species: 'Spesies', sheetSize: 'Ukuran lembar',
-    veneerName: (name) => `Veneer ${name}`,
     allVeneers: 'Semua veneer KAIU', requestSample: 'Minta sampel',
     allProjects: 'Semua proyek KAIU',
     roomIn: (room, location, designer) => `${room} di ${location}${designer ? `, oleh ${designer}` : ''}.`,
@@ -211,8 +210,8 @@ function buildPages(lang) {
   for (const product of PRODUCTS) {
     const route = `/products/${product.id}`;
     const name = shortProductName(product);
-    const longDesc = pick(product, 'longDesc', lang);
-    const description = clampDescription(longDesc);
+    const longDesc = pick(product, 'longDesc', lang).split(product.name).join(name);
+    const description = productDescription(product, lang);
     const image = socialImage(product.image);
     const dimension = product.dimension || DEFAULT_DIMENSION;
     const species = pick(product, 'species', lang);
@@ -226,12 +225,11 @@ function buildPages(lang) {
       // KAIU quotes per project.
       breadcrumbs: crumbs([
         [w.home, '/'],
-        [w.products, '/products'],
-        [product.collectionLabel, '/products'],
+        [w.collections, '/products'],
         [name, route],
       ]),
       noscript: [
-        `  <h1>${esc(w.veneerName(product.name))}</h1>`,
+        `  <h1>${esc(name)}</h1>`,
         `  <p>${esc(longDesc)}</p>`,
         `  <p>${w.collection}: ${esc(product.collectionLabel)}. ${w.species}: ${esc(species)}.`,
         `     ${w.sheetSize}: ${esc(dimension)}.</p>`,

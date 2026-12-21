@@ -33,8 +33,8 @@ export const collectionLabel = (collection) => collection.charAt(0).toUpperCase(
 
 /**
  * The text fields a person fills in. Fields starting with `id` are the
- * Indonesian versions. A few existing veneers have no bestFor or finish, so
- * those stay optional. Limits leave room above the longest text in use today.
+ * Indonesian versions. A few existing veneers have no bestFor, so it
+ * stays optional. Limits leave room above the longest text in use today.
  */
 export const PRODUCT_FIELDS = {
   name: { required: true, max: 60, label: { en: 'Name', id: 'Nama' } },
@@ -42,8 +42,6 @@ export const PRODUCT_FIELDS = {
   idSpecies: { required: true, max: 100, label: { en: 'Species (Indonesian)', id: 'Spesies' } },
   bestFor: { required: false, max: 200, label: { en: 'Best for', id: 'Cocok untuk (Inggris)' } },
   idBestFor: { required: false, max: 200, label: { en: 'Best for (Indonesian)', id: 'Cocok untuk' } },
-  finish: { required: false, max: 60, label: { en: 'Finish', id: 'Finishing (Inggris)' } },
-  idFinish: { required: false, max: 60, label: { en: 'Finish (Indonesian)', id: 'Finishing' } },
   longDesc: { required: true, max: 1000, label: { en: 'Description', id: 'Deskripsi (Inggris)' } },
   idLongDesc: { required: true, max: 1000, label: { en: 'Description (Indonesian)', id: 'Deskripsi' } },
   dimension: { required: false, max: 40, label: { en: 'Sheet size', id: 'Ukuran lembar' } },
@@ -53,7 +51,7 @@ export const PRODUCT_FIELDS = {
 export const FIELD_ORDER = [
   'id', 'name', 'collection', 'collectionLabel', 'tones', 'dimension',
   'species', 'idSpecies', 'hiResImage', 'image',
-  'bestFor', 'idBestFor', 'finish', 'idFinish', 'longDesc', 'idLongDesc', 'hidden',
+  'bestFor', 'idBestFor', 'longDesc', 'idLongDesc', 'hidden',
 ];
 
 /** Letters, digits, spaces, hyphens and apostrophes; must start with a letter or digit. */

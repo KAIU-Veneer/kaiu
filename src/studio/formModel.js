@@ -27,11 +27,10 @@ import { MAX_RENDERS } from '../uploadLimits.js';
 export const TEXT_PAIRS = [
   { key: 'species', en: 'species', id: 'idSpecies', rows: 1 },
   { key: 'bestFor', en: 'bestFor', id: 'idBestFor', rows: 2 },
-  { key: 'finish', en: 'finish', id: 'idFinish', rows: 1 },
   { key: 'longDesc', en: 'longDesc', id: 'idLongDesc', rows: 6 },
 ];
 
-const TEXT_FIELDS = ['name', 'species', 'idSpecies', 'bestFor', 'idBestFor', 'finish', 'idFinish', 'longDesc', 'idLongDesc', 'dimension'];
+const TEXT_FIELDS = ['name', 'species', 'idSpecies', 'bestFor', 'idBestFor', 'longDesc', 'idLongDesc', 'dimension'];
 
 /** A blank form for a new veneer. The size starts as the site's usual one. */
 export function emptyForm() {
@@ -43,8 +42,6 @@ export function emptyForm() {
     idSpecies: '',
     bestFor: '',
     idBestFor: '',
-    finish: '',
-    idFinish: '',
     longDesc: '',
     idLongDesc: '',
     dimension: DEFAULT_DIMENSION,
@@ -83,7 +80,7 @@ export function changedFields(product, form) {
  *   veneer in the catalogue today. When editing a veneer that had its own
  *   size, going back to the default sends an empty size, which tells the
  *   server to drop it (a field that is not mentioned would be kept).
- * - Optional fields cleared by the person (best for, finish) are sent empty
+ * - Optional fields cleared by the person (best for) are sent empty
  *   for the same reason: on an edit, "not mentioned" means "unchanged".
  */
 export function productFromForm(form, { mode, original } = {}) {
@@ -101,7 +98,7 @@ export function productFromForm(form, { mode, original } = {}) {
     product.name = original.name; // the name cannot change: the form shows it read-only
   } else {
     // A new veneer has no empty optional fields: they are simply left out.
-    for (const key of ['bestFor', 'idBestFor', 'finish', 'idFinish']) if (!product[key]) delete product[key];
+    for (const key of ['bestFor', 'idBestFor']) if (!product[key]) delete product[key];
   }
   return product;
 }

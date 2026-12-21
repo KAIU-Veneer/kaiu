@@ -6,7 +6,7 @@ import { PRODUCTS, PROJECTS, DEFAULT_DIMENSION } from '../data.js';
 import { useLanguage } from '../LanguageContext.jsx';
 import { webSheetUrl, fallBackTo } from '../hiRes.js';
 import { cardSwatch, visualSwatch, IMAGE_SIZES } from '../imageSrc.js';
-import { clampDescription, productTitle } from '../siteMeta.js';
+import { productDescription, productTitle, shortProductName } from '../siteMeta.js';
 import { woodLabel, woodTypeOf } from '../woodTypes.js';
 import useDocumentMeta from '../useDocumentMeta.js';
 import './ProductDetail.css';
@@ -83,16 +83,17 @@ export default function ProductDetail() {
   const product = PRODUCTS.find((p) => p.id === id);
 
   // A veneer describes itself better than any template could, so the search
-  // result quotes the opening of its own description.
+  // result quotes the opening of its own description, and the title and
+  // breadcrumb trail say what the page's heading and crumbs say.
   useDocumentMeta(
     product
       ? {
           title: productTitle(product, lang),
-          description: clampDescription(lang === 'id' ? product.idLongDesc : product.longDesc),
+          description: productDescription(product, lang),
           breadcrumbs: [
             [t.productDetail.home, '/'],
-            [t.products.title, '/products'],
-            [product.name, `/products/${product.id}`],
+            [t.productDetail.collections, '/products'],
+            [shortProductName(product), `/products/${product.id}`],
           ],
         }
       : { title: t.productDetail.notFound, noindex: true }
@@ -108,7 +109,7 @@ export default function ProductDetail() {
   }
 
   const pd = t.productDetail;
-  const shortName = product.name.replace(new RegExp('^' + product.collectionLabel + '\\s+'), '');
+  const shortName = shortProductName(product);
   const size = prettySize(product.dimension || DEFAULT_DIMENSION);
 
   // Some veneers are carried in more than one collection and share a single
@@ -126,7 +127,6 @@ export default function ProductDetail() {
     [pd.specWood, wood && <Link to={`/veneer/${wood.id}`} className="pd-spec-link">{woodLabel(wood, lang)}</Link>],
     [pd.specCollection, pd.collectionOf.replace('{name}', product.collectionLabel)],
     [pd.specSize, size],
-    [pd.specFinish, pickLang(product, 'finish', lang)],
     [pd.specBestFor, pickLang(product, 'bestFor', lang)],
   ].filter(([, value]) => value);
 
@@ -154,7 +154,7 @@ export default function ProductDetail() {
 
         <div className="pd-info">
           <span className="pd-eyebrow">{pd.collectionOf.replace('{name}', product.collectionLabel)}</span>
-          <h1>{lang === 'id' ? `Veneer ${shortName}` : `${shortName} veneer`}</h1>
+          <h1>{shortName}</h1>
           <p className="pd-desc">{(lang === 'id' ? product.idLongDesc : product.longDesc).split(product.name).join(shortName)}</p>
 
           <dl className="pd-specs">

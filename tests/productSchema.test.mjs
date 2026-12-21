@@ -25,8 +25,6 @@ const fresh = (over = {}) => ({
   idSpecies: 'Birch (Betula)',
   bestFor: 'Wall panels',
   idBestFor: 'panel dinding',
-  finish: 'Clear matte',
-  idFinish: 'Matte bening',
   longDesc: 'A pale birch.',
   idLongDesc: 'Birch yang pucat.',
   ...over,
@@ -133,7 +131,8 @@ test('required fields, lengths and types are enforced', () => {
   }
   assertBilingual(missing.errors);
 
-  assert.equal(create(fresh({ bestFor: '', finish: undefined })).ok, true, 'bestFor and finish are optional');
+  assert.equal(create(fresh({ bestFor: '', idBestFor: undefined })).ok, true, 'bestFor is optional');
+  assert.equal('finish' in create(fresh({ finish: 'Matte' })).value, false, 'finish is no longer kept');
   assert.ok(create(fresh({ longDesc: 'a'.repeat(PRODUCT_FIELDS.longDesc.max + 1) })).errors.longDesc);
   assert.ok(create(fresh({ species: ['Oak'] })).errors.species);
   assert.ok(create(fresh({ hidden: 'yes' })).errors.hidden);

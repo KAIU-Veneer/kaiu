@@ -9,7 +9,7 @@
  * sitemap entry must say. Pointing them at the address that redirects would
  * split one page's standing across two URLs.
  */
-import { WOOD_TYPES } from './woodTypes.js';
+import { WOOD_TYPES, woodLabel, woodTypeOf } from './woodTypes.js';
 
 export const SITE_URL = 'https://www.kaiuveneer.co.id';
 
@@ -112,12 +112,28 @@ export const shortProductName = (product) =>
     ? product.name.slice(product.collectionLabel.length + 1)
     : product.name;
 
-/** The title bar for one veneer, e.g. "Cement Grey Veneer - Oslo - KAIU",
-    or "Veneer Cement Grey - Oslo - KAIU" in Indonesian word order. */
-export const productTitle = (product, lang = 'en') =>
-  lang === 'id'
-    ? `Veneer ${shortProductName(product)} - ${product.collectionLabel} - ${TITLE_SUFFIX}`
-    : `${shortProductName(product)} Veneer - ${product.collectionLabel} - ${TITLE_SUFFIX}`;
+/**
+ * The title bar for one veneer, built from what its page shows: the name as
+ * the heading has it, then the wood type and collection from the spec list.
+ * "Carbon Oak - Oak veneer, Berlin Collection - KAIU", or in Indonesian
+ * "Carbon Oak - Veneer oak, Koleksi Berlin - KAIU". A veneer with no known
+ * wood type leaves that part out.
+ */
+export const productTitle = (product, lang = 'en') => {
+  const wood = woodTypeOf(product);
+  const collection = lang === 'id' ? `Koleksi ${product.collectionLabel}` : `${product.collectionLabel} Collection`;
+  const about = wood ? `${woodLabel(wood, lang)}, ${collection}` : collection;
+  return `${shortProductName(product)} - ${about} - ${TITLE_SUFFIX}`;
+};
+
+/**
+ * The search-result description for one veneer: the opening of the same
+ * paragraph its page shows, which names the veneer without its collection.
+ */
+export const productDescription = (product, lang = 'en') => {
+  const text = (lang === 'id' && product.idLongDesc) || product.longDesc || '';
+  return clampDescription(text.split(product.name).join(shortProductName(product)));
+};
 
 /** The title bar for one project, e.g. "Teazzi - Ciputra Mall Jakarta - Tea Shop in KAIU Veneer". */
 export const projectTitle = (project, lang = 'en') => {
