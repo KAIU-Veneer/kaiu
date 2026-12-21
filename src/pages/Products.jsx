@@ -5,7 +5,6 @@ import { PRODUCTS, FILTER_OPTIONS, COLLECTION_INFO, DEFAULT_DIMENSION } from '..
 import { cardSwatch, IMAGE_SIZES } from '../imageSrc.js';
 import { useLanguage } from '../LanguageContext.jsx';
 import useDocumentMeta from '../useDocumentMeta.js';
-import WoodLinks from '../components/WoodLinks.jsx';
 import './Products.css';
 
 function shortDesc(text) {
@@ -211,9 +210,6 @@ export default function Products() {
     <div>
       <div className="products-header page-section-head">
         <h1>{t.products.title}</h1>
-        <nav className="products-woods" aria-label={t.wood.browse}>
-          <WoodLinks />
-        </nav>
         <div className="filter-row">
           <div className="filters">
             {FILTER_OPTIONS.map((f) => (
